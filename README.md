@@ -24,6 +24,8 @@ flowchart TD
 
 更多路由、数据存储和权限边界见[架构说明](docs/architecture.md)。
 
+[两步验证与通行密钥](docs/authentication.md)详解扫码绑定、Face ID 登录、挑战验签和恢复码流程。
+
 ## 功能与代码位置
 
 | 功能 | 源码 |
