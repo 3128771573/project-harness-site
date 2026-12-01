@@ -1,0 +1,10 @@
+<template><div class="order-timeline"><p v-if="!events?.length" class="order-muted">这里还没有进度记录。</p><article v-for="event in events" :key="event.id" class="order-event" :class="{internal:!event.customer_visible}"><div class="order-event-dot"/><header><span>{{ (admin ? eventKinds : publicEventKinds)[event.kind] || '记录更新' }}<b v-if="admin&&!event.customer_visible">仅后台</b><b v-if="corrected.has(event.id)">有补充更正</b></span><time>{{ orderTime(event.occurred_at) }}</time></header><h3>{{ event.payload.title }}</h3><p>{{ event.payload.text }}</p><div v-if="event.payload.tracking_number" class="order-shipment"><span>{{ event.payload.carrier_label }}</span><code>{{ event.payload.tracking_number }}</code><button type="button" @click="copy(event.payload.tracking_number)">复制追踪编号</button><a v-if="safeTracking(event.payload.tracking_url)" :href="safeTracking(event.payload.tracking_url)" target="_blank" rel="noopener noreferrer">打开追踪页面 ↗</a><small>点击后向第三方承运查询页面提供追踪编号；实际动态以第三方页面为准。</small></div><div v-if="event.payload.attachment_ids?.length" class="order-picture-grid"><OrderImage v-for="id in event.payload.attachment_ids" :key="id" :id="id" :order-id="orderId" :token="token"/></div><footer v-if="admin"><span>操作人 {{ event.actor_name }} · 修订 #{{ event.seq }}</span><span>录入 {{ orderTime(event.recorded_at) }}</span></footer><small v-else-if="Math.abs(Date.parse(event.occurred_at)-Date.parse(event.recorded_at))>60000" class="order-recorded">补记于 {{ orderTime(event.recorded_at) }}</small></article></div></template>
+<script setup>
+import {computed} from 'vue'
+import OrderImage from './RecordImage.vue'
+import {eventKinds,publicEventKinds,orderTime,safeTracking,copyOrderText} from '../utils/records'
+import {toast} from '../stores/toast'
+const props=defineProps({events:Array,admin:Boolean,orderId:String,token:String})
+const corrected=computed(()=>new Set((props.events||[]).map(e=>e.payload.corrects_id).filter(Boolean)))
+async function copy(value){toast(await copyOrderText(value)?'追踪编号已复制':'复制失败，请长按编号手动复制')}
+</script>

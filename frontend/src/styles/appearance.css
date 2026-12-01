@@ -1,0 +1,7 @@
+html[data-custom-accent] .landing-page,html[data-custom-accent] .landing-page.is-light{--lab-accent:var(--site-accent);--lab-accent-ink:var(--site-accent-ink)}
+html[data-custom-accent] .btn.primary,html[data-custom-accent] .btn.primary:hover{background:var(--primary-color);color:var(--site-accent-ink)}
+.landing-page{position:relative;isolation:isolate}
+.home-background{position:absolute;inset:0 0 auto;height:min(980px,115vh);z-index:-1;overflow:hidden;pointer-events:none}
+.home-background img{width:100%;height:100%;object-fit:cover;object-position:center;opacity:.68}
+.home-background:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--lab-bg) 58%,transparent),color-mix(in srgb,var(--lab-bg) 70%,transparent) 62%,var(--lab-bg))}
+@media(prefers-reduced-transparency:reduce){.home-background img{opacity:.25}}

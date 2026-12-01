@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小工具台 · Sandbox Toolkit</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="测试沙盒里的四件纯前端小工具：Base64 与哈希、伪终端、密码生成、UTF-8 编码器。全部在浏览器内计算，不联网、不记录输入。">
+<link rel="stylesheet" href="assets/toolkit.css?v=20261030a">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="bg-a"></span>
+  <span class="bg-b"></span>
+  <span class="bg-grid"></span>
+</div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-txt"><b>Sandbox Toolkit</b><small>小工具台</small></span>
+    </a>
+    <nav class="top-nav" aria-label="页面内导航">
+      <a href="#b64">Base64 / 哈希</a>
+      <a href="#term">伪终端</a>
+      <a href="#pass">密码生成</a>
+      <a href="#utf8">UTF-8</a>
+    </nav>
+    <div class="top-act">
+      <a class="ghost" href="../">返回首页</a>
+      <button class="theme" id="themeBtn" type="button" aria-pressed="true" title="切换深浅主题">
+        <span id="themeIcon" aria-hidden="true">☾</span>
+        <span id="themeLabel">深色</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <p class="rail-k">03 区 · 小工具与计算</p>
+    <nav class="rail-nav" aria-label="工具目录">
+      <a class="rail-link is-on" href="#b64" data-spy="b64"><b>01</b>Base64 / 哈希</a>
+      <a class="rail-link" href="#term" data-spy="term"><b>02</b>伪终端</a>
+      <a class="rail-link" href="#pass" data-spy="pass"><b>03</b>密码生成</a>
+      <a class="rail-link" href="#utf8" data-spy="utf8"><b>04</b>UTF-8 编码</a>
+    </nav>
+    <p class="rail-note">全部本地计算<br>不联网 · 不记录输入</p>
+  </aside>
+
+  <main class="main" id="top">
+    <section class="hero">
+      <p class="kicker">纯前端 · 零依赖 · 打开即用</p>
+      <h1>四件顺手的小工具</h1>
+      <p class="lede">Base64 与摘要、一个只在浏览器里跑的假终端、会算熵值的密码生成器，外加能同时看字节和码点的 UTF-8 编解码。没有后端、不发请求，关掉页面就什么都不留。</p>
+      <ul class="chips" aria-label="特性">
+        <li>本地计算</li>
+        <li>不写 cookie</li>
+        <li>不采集数据</li>
+        <li>键盘可用</li>
+      </ul>
+    </section>
+
+    <section class="tool" id="b64" aria-labelledby="b64h">
+      <header class="tool-head">
+        <span class="tool-idx">01</span>
+        <div class="tool-title">
+          <h2 id="b64h">Base64 / 哈希</h2>
+          <p>双向转换，顺手算三种摘要</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <div class="io">
+          <div class="io-col">
+            <div class="io-label">
+              <label for="b64In">输入</label>
+              <span class="io-count" id="b64InCount">0 字符 · 0 字节</span>
+            </div>
+            <textarea class="area" id="b64In" spellcheck="false" autocomplete="off"
+              placeholder="粘贴文本或 Base64…（Ctrl/⌘ + Enter 直接编码）"></textarea>
+          </div>
+          <div class="io-col">
+            <div class="io-label">
+              <span>输出</span>
+              <span class="io-act">
+                <button class="mini" id="b64Copy" type="button">复制</button>
+              </span>
+            </div>
+            <pre class="out" id="b64Out" tabindex="0">等待输入…</pre>
+          </div>
+        </div>
+        <div class="row">
+          <div class="btns">
+            <button class="btn primary" id="b64Encode" type="button">编码 → Base64</button>
+            <button class="btn" id="b64Decode" type="button">← 解码</button>
+            <button class="btn" id="b64Swap" type="button">互换</button>
+            <button class="btn quiet" id="b64Clear" type="button">清空</button>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="b64Url">
+            URL 安全字符
+          </label>
+        </div>
+        <p class="status" id="b64Status" role="status">UTF-8 安全，输入变化会自动编码。</p>
+        <div class="hashes" aria-label="摘要">
+          <div class="hash-row">
+            <span class="hash-tag">SHA-1</span>
+            <code id="h1">—</code>
+            <button class="mini" type="button" data-copy="h1">复制</button>
+          </div>
+          <div class="hash-row">
+            <span class="hash-tag">SHA-256</span>
+            <code id="h256">—</code>
+            <button class="mini" type="button" data-copy="h256">复制</button>
+          </div>
+          <div class="hash-row">
+            <span class="hash-tag">SHA-512</span>
+            <code id="h512">—</code>
+            <button class="mini" type="button" data-copy="h512">复制</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool" id="term" aria-labelledby="termh">
+      <header class="tool-head">
+        <span class="tool-idx">02</span>
+        <div class="tool-title">
+          <h2 id="termh">伪终端</h2>
+          <p>命令不会真的执行，也不会连到服务器</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <div class="term">
+          <div class="term-bar">
+            <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">guest@sandbox — 本地模拟终端</span>
+            <button class="mini term-clear" id="termClearBtn" type="button">清屏</button>
+          </div>
+          <div class="term-log" id="termLog" role="log" aria-live="polite" aria-label="终端输出"></div>
+          <form class="term-form" id="termForm" autocomplete="off">
+            <span class="term-ps1" aria-hidden="true">guest@sandbox:~$</span>
+            <input class="term-input" id="termInput" aria-label="命令输入" autocomplete="off"
+              spellcheck="false" placeholder="输入 help 查看可用命令">
+          </form>
+        </div>
+        <div class="quick" aria-label="快捷命令">
+          <button class="qbtn" type="button" data-cmd="help">help</button>
+          <button class="qbtn" type="button" data-cmd="ls">ls</button>
+          <button class="qbtn" type="button" data-cmd="cat README.md">cat README.md</button>
+          <button class="qbtn" type="button" data-cmd="cat .plan">cat .plan</button>
+          <button class="qbtn" type="button" data-cmd="stats">stats</button>
+          <button class="qbtn" type="button" data-cmd="banner">banner</button>
+          <button class="qbtn" type="button" data-cmd="ping">ping</button>
+        </div>
+        <p class="status">↑ ↓ 翻历史，Tab 补全，Esc 清空当前输入。</p>
+      </div>
+    </section>
+
+    <section class="tool" id="pass" aria-labelledby="passh">
+      <header class="tool-head">
+        <span class="tool-idx">03</span>
+        <div class="tool-title">
+          <h2 id="passh">密码生成</h2>
+          <p>随机数来自浏览器的加密接口</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <div class="pw-out">
+          <code class="pw-value" id="pwValue" tabindex="0">—</code>
+          <span class="pw-act">
+            <button class="mini" id="pwCopy" type="button">复制</button>
+            <button class="mini" id="pwRegen" type="button">换一个</button>
+          </span>
+        </div>
+        <div class="pw-meter">
+          <span class="pw-track"><span class="pw-fill" id="pwFill"></span></span>
+          <span class="pw-grade" id="pwGrade">—</span>
+        </div>
+        <p class="pw-entropy" id="pwEntropy">载入中…</p>
+        <div class="pw-len">
+          <label for="pwLen">长度</label>
+          <b id="pwLenVal">20</b>
+          <input type="range" id="pwLen" min="8" max="64" step="1" value="20" aria-label="密码长度">
+        </div>
+        <div class="pw-opts">
+          <label class="check"><input type="checkbox" id="pwUpper" checked>大写 A–Z</label>
+          <label class="check"><input type="checkbox" id="pwLower" checked>小写 a–z</label>
+          <label class="check"><input type="checkbox" id="pwDigit" checked>数字 0–9</label>
+          <label class="check"><input type="checkbox" id="pwSymbol" checked>符号 !@#$%…</label>
+          <label class="check"><input type="checkbox" id="pwNoAmbig">排除易混淆 0 O 1 l I |</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool" id="utf8" aria-labelledby="utf8h">
+      <header class="tool-head">
+        <span class="tool-idx">04</span>
+        <div class="tool-title">
+          <h2 id="utf8h">UTF-8 编码器</h2>
+          <p>文本 ⇄ 字节，顺手把码点也列出来</p>
+        </div>
+      </header>
+      <div class="tool-body">
+        <div class="io">
+          <div class="io-col">
+            <div class="io-label">
+              <label for="u8In">输入</label>
+              <span class="io-count" id="u8InCount">0 字符 · 0 字节</span>
+            </div>
+            <textarea class="area" id="u8In" spellcheck="false" autocomplete="off"
+              placeholder="输入文本可编码；粘贴 e4 bd a0 / 228 189 160 / e4bda0 可反解（Ctrl/⌘ + Enter 编码）"></textarea>
+          </div>
+          <div class="io-col">
+            <div class="io-label">
+              <span>输出</span>
+              <span class="io-act"><button class="mini" id="u8Copy" type="button">复制</button></span>
+            </div>
+            <pre class="out" id="u8Out" tabindex="0">等待输入…</pre>
+          </div>
+        </div>
+        <div class="row">
+          <div class="btns">
+            <button class="btn primary" id="u8Encode" type="button">编码 → 字节</button>
+            <button class="btn" id="u8Decode" type="button">← 解码为文本</button>
+            <button class="btn" id="u8Swap" type="button">互换</button>
+            <button class="btn quiet" id="u8Clear" type="button">清空</button>
+          </div>
+          <label class="check"><input type="radio" name="u8fmt" value="hex" checked>十六进制</label>
+          <label class="check"><input type="radio" name="u8fmt" value="plain">连续</label>
+          <label class="check"><input type="radio" name="u8fmt" value="decimal">十进制</label>
+        </div>
+        <p class="status" id="u8Status" role="status">UTF-8 编码；不联网、不猜测、不偷偷补字节。</p>
+        <p class="status" id="u8Cps" role="status">码点：—</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>全部计算都在你的浏览器内完成 · 不联网 · 不记录输入</p>
+      <p class="foot-sub">测试环境，随时可能调整 · <a href="../">回沙盒首页</a></p>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/toolkit.js?v=20261030a" defer></script>
+</body>
+</html>

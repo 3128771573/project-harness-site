@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark"><meta name="description" content="从第一次闭环仿真到 STM32 底层实现：可交互的 FOC 电机控制学习工作台。">
+  <title>FOC Lab · 电机控制工作台｜Harness</title>
+  <link rel="canonical" href="https://platformharness.ltd/foc/">
+  <link rel="icon" href="./favicon.svg?v=1.0.0-harness2" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=1.0.0-harness2">
+  <link rel="stylesheet" href="./math-style.css?v=1.0.0-harness2">
+  <script src="./math-display.js?v=1.0.0-harness2" defer></script><script src="./engine.js?v=1.0.0-harness2" defer></script><script src="./lessons.js?v=1.0.0-harness2" defer></script><script src="./app.js?v=1.0.0-harness2" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到工作区</a>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#/0/experiment" aria-label="FOC Lab 起步实验"><span class="brand-symbol">⌁</span><span>FOC<span class="brand-light"> Lab</span><small>电机控制工作台</small></span><span class="version">01</span></a>
+    <div class="route-heading">学习路线 <span id="routeCount">0 / 8</span></div>
+    <nav id="route" aria-label="学习模块"></nav>
+    <div class="sidebar-bottom"><div class="goal-mark">↗</div><h3>先跑通，再理解</h3><p>从软件仿真出发，逐步走向<br>自己实现的 STM32 控制器。</p><button id="journalOpen" class="sidebar-button">学习记录 <span>↗</span></button><div class="local-label"><span class="status-dot"></span><span id="storageLabel">记录保存在此浏览器</span></div></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><button class="menu-button" id="menuToggle" aria-label="展开学习路线" aria-expanded="false">☰</button><div class="breadcrumb"><a href="/" class="host-home" aria-label="返回 Harness 主站">主站</a> <span>/</span> <b id="crumb">第一次闭环</b></div><div class="top-actions"><span class="mode-label"><span class="status-dot"></span>软件仿真</span><button id="themeToggle" class="icon-button" aria-label="切换深色主题">☾</button><button id="exportTop" class="text-button">导出进度 ↗</button></div></header>
+    <main id="main" tabindex="-1"></main>
+    <footer>FOC Lab · 边做边理解<span>教学模型 · 无需硬件 · 浏览器本地计算</span><button id="sourceOpen">模型与参考资料 ↗</button></footer>
+  </div>
+  <dialog id="journal"><div class="dialog-head"><div><p class="eyebrow">我的工作台</p><h2>学习记录</h2></div><button class="icon-button close-dialog" aria-label="关闭学习记录">×</button></div><div id="journalBody"></div></dialog>
+  <dialog id="sources"><div class="dialog-head"><h2>模型与参考资料</h2><button class="icon-button close-dialog" aria-label="关闭参考资料">×</button></div><div class="dialog-content"><h3>统一约定</h3><p>对象为表贴式永磁同步电机（PMSM），L<sub>d</sub> = L<sub>q</sub>。三相对称、零序为 0，Clarke 使用 2/3 等幅值系数；d 轴沿转子磁链，q 轴逆时针超前 d 轴 90°，电角 θ<sub>e</sub> = pθ<sub>m</sub> + θ<sub>0</sub>。文中的“极对数”不是磁极总数。</p><h3>数值模型的边界</h3><p>电流实验是离散 PI + 零阶保持 RL 精确更新；速度、位置和初始实验是离散 PI + dq 电气模型 + 刚性转子，步长 50 μs，速度环周期 1 ms，位置环为 P 控制。采用理想平均逆变器、圆形电压限幅及条件积分抗饱和。0.6 s 施加负载阶跃，仿真时长 1.2 s。SVPWM 演示独立计算载波与比较器波形，未把开关纹波加入 dq 模型。</p><p>未建模死区、噪声、ADC 偏置、磁饱和、温升、机械间隙与总线通信延时。位置实验编码器量化影响位置反馈，速度反馈使用理想速度。屏幕结果只能验证本模型，不能视为实机性能或安全验证。</p><h3>默认虚拟电机</h3><p>R = 0.5 Ω，L = 1 mH，p = 4，永磁磁链 ψ = 0.015 Wb，J = 80 × 10⁻⁶ kg·m²，B = 0.0001 N·m·s/rad，转矩系数 K<sub>t</sub> = 1.5pψ = 0.09 N·m/A。所有参数为教学假设。</p><h3>一手参考资料</h3><ul><li><a href="https://software-dl.ti.com/processor-industrial-sw/esd/motor_control_sdk/am263px/10_02_00_11/docs/api_guide_am263px/TRANSFORMS.html" target="_blank" rel="noopener noreferrer">TI Motor Control SDK · 坐标变换与空间矢量模块</a>：核对 Clarke / Park / SVGEN 的模块边界。</li><li><a href="https://www.ti.com/lit/pdf/spra494" target="_blank" rel="noopener noreferrer">TI · FOC for Synchronous Motor</a>：坐标系与矢量调制推导参考。</li><li><a href="https://www.st.com/resource/en/user_manual/um3027-how-to-use-stm32-motor-control-sdk-v60-workbench-stmicroelectronics.pdf" target="_blank" rel="noopener noreferrer">ST · MC Workbench 使用手册 UM3027</a>：电机、传感器与功率级参数配置参考。</li><li><a href="https://www.st.com/en/embedded-software/x-cube-mcsdk.html" target="_blank" rel="noopener noreferrer">ST · X-CUBE-MCSDK</a>：未来对照官方工程，具体支持以所用版本为准。</li></ul><p class="muted">这里的讲解、练习和程序为本工作台自行组织，参考资料的库接口不直接等同于本页的符号约定。</p><h3>进度与隐私</h3><p>学习状态只写入当前来源的 localStorage，无账号同步，不主动上传。清理浏览器数据会丢失记录；Sites、文件版和 Harness 使用不同来源，需手动导出和导入。若浏览器禁止存储，会切换为临时会话并提示。嵌入受限时建议直接打开独立页面。</p></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <noscript>需要启用 JavaScript 才能运行交互仿真。所有计算均在本地完成。</noscript>
+</body></html>

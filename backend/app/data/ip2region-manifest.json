@@ -1,0 +1,16 @@
+{
+  "package": "py-ip2region==3.0.6",
+  "package_sha256": "c39ecbe7a5a34a5fac902551c8e718dfe8256b79980ef91ec61d509178a0f03e",
+  "files": {
+    "ip2region_v4.xdb": {
+      "url": "https://raw.githubusercontent.com/lionsoul2014/ip2region/master/data/ip2region_v4.xdb",
+      "bytes": 11122642,
+      "sha256": "27ecba8c9a6d5e3b280aedbe7ee15c65372b179fbd0dad3845d8c608f2fcace1"
+    },
+    "ip2region_v6.xdb": {
+      "url": "https://raw.githubusercontent.com/lionsoul2014/ip2region/master/data/ip2region_v6.xdb",
+      "bytes": 37277813,
+      "sha256": "939f6b46bd2b8bec3cf7c5ceb8ba782266ae9b1f35b5ba7916700dec0b7506ed"
+    }
+  }
+}

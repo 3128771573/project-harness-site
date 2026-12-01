@@ -1,0 +1,32 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs')
+const base=process.env.HARNESS_PREVIEW_URL||'http://127.0.0.1:5177'
+assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
+;(async()=>{
+ const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
+ fs.mkdirSync('frontend/.test-artifacts/foc-entry',{recursive:true})
+ try{for(const [width,theme] of [[1440,'dark'],[390,'light'],[320,'light']]){
+  const context=await browser.newContext({viewport:{width,height:900},isMobile:width<600,hasTouch:width<600}),page=await context.newPage(),errors=[]
+  await context.addInitScript(theme=>{localStorage.setItem('harness-theme',JSON.stringify({theme}));sessionStorage.setItem('harness-visitor-welcomed','1')},theme)
+  await context.route('**/api/v1/**',r=>r.fulfill({json:{site_name:'Harness',public_interactions_enabled:true,blocked:false,items:[],total:0}}))
+  await context.route(/^https:\/\//,r=>r.abort())
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(base);await page.locator('#landing-title').waitFor()
+  assert.equal(await page.locator('.foc-feature-card').getAttribute('href'),'/foc/')
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await page.locator('.foc-feature-card').scrollIntoViewIfNeeded()
+  if(width===1440)await page.screenshot({path:'frontend/.test-artifacts/foc-entry/home-desktop.png'})
+  await page.locator('.foc-feature-card').click();await page.locator('#playSim').waitFor()
+  assert(new URL(page.url()).pathname==='/foc/')
+  assert.equal(await page.locator('#route a').count(),9)
+  await page.locator('#playSim').click();await page.locator('#playSim').click()
+  const field=page.locator('input[type=number]').first();await field.fill('900');await field.dispatchEvent('input');await field.dispatchEvent('change')
+  await page.locator('#themeToggle').click()
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  if(width===390)await page.screenshot({path:'frontend/.test-artifacts/foc-entry/foc-mobile.png',fullPage:true})
+  await page.reload();await page.locator('#playSim').waitFor();assert.equal(await page.locator('input[type=number]').first().inputValue(),'900')
+  await page.getByRole('link',{name:'返回 Harness 主站'}).click();await page.locator('#landing-title').waitFor()
+  assert.deepEqual(errors,[]);console.log(`PASS ${width} ${theme}: home entries, static navigation, simulation, parameters, theme, saved progress and return link`)
+  await context.close()
+ }}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

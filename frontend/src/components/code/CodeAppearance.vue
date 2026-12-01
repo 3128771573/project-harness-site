@@ -1,0 +1,9 @@
+<template><details ref="panel" class="reader-appearance"><summary>阅读外观 <span aria-hidden="true">⌄</span></summary><div class="reader-appearance-panel"><h3>编辑器外观</h3><div class="reader-palettes"><button v-for="option in palettes" :key="option.id" :class="{selected:prefs.palette===option.id}" @click="prefs.palette=option.id"><i :class="option.id" aria-hidden="true"/>{{option.name}}</button></div><label class="reader-color">自选代码背景<input :value="prefs.background" type="color" aria-label="自选代码背景颜色" @input="prefs.background=$event.target.value;prefs.palette='custom'"></label><label>代码字体<select v-model="prefs.font"><option value="cascadia">Cascadia / 等宽</option><option value="consolas">Consolas</option><option value="system">系统等宽</option></select></label><label>字号 <output>{{prefs.size}} px</output><input v-model.number="prefs.size" type="range" min="12" max="19" step="1" aria-label="代码字号"></label><label class="reader-wrap-option"><input v-model="prefs.wrap" type="checkbox">自动折行</label><button class="reader-reset" @click="reset">恢复默认</button><p>只保存在当前浏览器。</p></div></details></template>
+<script setup>
+import {ref,onMounted,onBeforeUnmount} from 'vue'
+import {useCodeReaderPrefs} from '../../utils/codeReaderPrefs'
+const {prefs,reset}=useCodeReaderPrefs(),panel=ref(null),palettes=[{id:'auto',name:'跟随明暗'},{id:'graphite',name:'VS Code 深色'},{id:'github',name:'GitHub 浅色'},{id:'paper',name:'柔和纸色'}]
+function outside(e){if(panel.value?.open&&!panel.value.contains(e.target))panel.value.open=false}
+function escape(e){if(e.key==='Escape'&&panel.value?.open){panel.value.open=false;panel.value.querySelector('summary').focus()}}
+onMounted(()=>{document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape)});onBeforeUnmount(()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)})
+</script>

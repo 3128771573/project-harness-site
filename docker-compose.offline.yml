@@ -1,0 +1,5 @@
+# Keep the independent loopback listener while the public frontend is offline.
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1:8080:8081"

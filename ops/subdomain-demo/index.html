@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交互效果演示</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="八组纯前端交互效果演示：液态玻璃、机械旋钮、拟态控件、按钮、启动、水滴、导航栏、发光输入框。">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true">
+  <span class="bg-blob bg-b1"></span>
+  <span class="bg-blob bg-b2"></span>
+  <span class="bg-blob bg-b3"></span>
+  <span class="bg-grain"></span>
+</div>
+
+<div class="app">
+  <aside class="rail">
+    <a class="rail-brand" href="#top">
+      <span class="rail-mark" aria-hidden="true">◈</span>
+      <span class="rail-name">效果演示<small>interaction lab</small></span>
+    </a>
+    <nav class="rail-nav" aria-label="效果目录">
+      <a class="rail-link" href="#glass" data-spy="glass"><span>01</span>液态玻璃</a>
+      <a class="rail-link" href="#knob" data-spy="knob"><span>02</span>机械旋钮</a>
+      <a class="rail-link" href="#neu" data-spy="neu"><span>03</span>拟态控件</a>
+      <a class="rail-link" href="#buttons" data-spy="buttons"><span>04</span>按钮</a>
+      <a class="rail-link" href="#launch" data-spy="launch"><span>05</span>启动按钮</a>
+      <a class="rail-link" href="#drop" data-spy="drop"><span>06</span>水滴</a>
+      <a class="rail-link" href="#nav" data-spy="nav"><span>07</span>导航栏</a>
+      <a class="rail-link" href="#glow" data-spy="glow"><span>08</span>发光输入框</a>
+    </nav>
+    <div class="rail-foot">
+      <button class="theme-btn" id="themeToggle" type="button" aria-pressed="true">
+        <span class="theme-icon" id="themeIcon" aria-hidden="true">☾</span>
+        <span class="theme-label" id="themeLabel">深色</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main" id="top">
+    <header class="hero">
+      <p class="eyebrow">纯前端 · 无依赖 · 全部可交互</p>
+      <h1>把细节做成手感</h1>
+      <p class="lede">八组可以直接上手玩的效果：拖一拖、转一转、按一按、搜一搜。下面的搜索框本身就是一个效果，而且真的能筛选演示。</p>
+
+      <div class="searchbar" role="search">
+        <input class="search-input" id="demoSearch" type="search" placeholder="搜索效果：玻璃、旋钮、按钮…" aria-label="搜索效果" autocomplete="off" spellcheck="false">
+        <button class="search-btn search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+        </button>
+        <button class="search-btn search-go" type="button" aria-label="搜索" id="searchGo">
+          <svg viewBox="0 0 17 17" width="17" height="17" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M16.3451 15.2003C16.6377 15.4915 16.4752 15.772 16.1934 16.0632C16.15 16.1279 16.0958 16.1818 16.0525 16.2249C15.7707 16.473 15.4456 16.624 15.1854 16.3652L11.6848 12.8815C10.4709 13.8198 8.97529 14.3267 7.44714 14.3267C3.62134 14.3267 0.5 11.2314 0.5 7.41337C0.5 3.60616 3.6105 0.5 7.44714 0.5C11.2729 0.5 14.3943 3.59538 14.3943 7.41337C14.3943 8.98802 13.8524 10.5087 12.8661 11.7383L16.3451 15.2003ZM2.13647 7.4026C2.13647 10.3146 4.52083 12.6766 7.43624 12.6766C10.3517 12.6766 12.736 10.3146 12.736 7.4026C12.736 4.49058 10.3517 2.1286 7.43624 2.1286C4.50999 2.1286 2.13647 4.50136 2.13647 7.4026Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <p class="search-meta" id="searchMeta">输入关键词可筛选，例如「玻璃」「旋钮」「按钮」</p>
+    </header>
+
+    <div class="cards" id="cards">
+
+      <section class="card" id="glass" data-keys="液态玻璃 glass 玻璃 模糊 通透 材质 卡片 拖拽 高光 backdrop blur">
+        <div class="card-head">
+          <span class="card-idx">01</span>
+          <div class="card-head-main">
+            <h2>液态玻璃</h2>
+            <p>拖拽卡片移动，再调模糊与通透度，看材质怎么变</p>
+          </div>
+        </div>
+        <div class="stage glass-stage" id="glassStage">
+          <div class="glass-grid" aria-hidden="true"></div>
+          <span class="glass-blob gb1" aria-hidden="true"></span>
+          <span class="glass-blob gb2" aria-hidden="true"></span>
+          <span class="glass-blob gb3" aria-hidden="true"></span>
+          <div class="glass-card" id="glassCard" tabindex="0" role="group" aria-label="可拖拽的玻璃卡片">
+            <p class="glass-kicker">glass material</p>
+            <h3>玻璃材质卡片</h3>
+            <p class="glass-text">背景模糊、饱和度提升与内描边高光叠加出来的通透感。按住我拖动。</p>
+            <button class="glass-btn" id="glassBtn" type="button">
+              <span>开始使用</span>
+              <span class="glass-btn-dot">
+                <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+        <div class="controls">
+          <label class="ctrl" for="glassBlur">
+            <span class="ctrl-name">模糊</span>
+            <input class="range" id="glassBlur" type="range" min="0" max="26" step="1" value="12">
+            <output class="ctrl-val" id="glassBlurOut">12px</output>
+          </label>
+          <label class="ctrl" for="glassAlpha">
+            <span class="ctrl-name">通透</span>
+            <input class="range" id="glassAlpha" type="range" min="4" max="40" step="1" value="12">
+            <output class="ctrl-val" id="glassAlphaOut">12%</output>
+          </label>
+          <button class="ghost-btn" id="glassReset" type="button">复位</button>
+        </div>
+      </section>
+
+      <section class="card" id="knob" data-keys="机械旋钮 knob 音量 灯珠 金属 拖拽 滚轮 键盘 旋钮 刻度">
+        <div class="card-head">
+          <span class="card-idx">02</span>
+          <div class="card-head-main">
+            <h2>机械旋钮</h2>
+            <p>上下拖拽、滚轮或 ↑↓ 键，灯珠会跟着点亮</p>
+          </div>
+        </div>
+        <div class="stage knob-stage">
+          <div class="knob-scale">
+            <div class="metal-knob" id="metalKnob" role="slider" tabindex="0" aria-label="音量旋钮" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <div class="metal-bg" aria-hidden="true"></div>
+              <div class="lamp-ring" id="lampRing" aria-hidden="true"></div>
+              <div class="metal-shell">
+                <div class="metal-bottom">
+                  <div class="metal-btn">
+                    <div class="metal-face" id="knobFace">
+                      <span class="metal-pointer" id="knobPointer"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="knob-readout">
+            <span class="knob-num" id="knobValue">50</span>
+            <span class="knob-unit">音量</span>
+          </div>
+          <p class="stage-tip">拖拽 / 滚轮 / ↑↓</p>
+        </div>
+      </section>
+
+      <section class="card" id="neu" data-keys="拟态 neumorphic 凹凸 按压 按钮 旋钮 内阴影 高光">
+        <div class="card-head">
+          <span class="card-idx">03</span>
+          <div class="card-head-main">
+            <h2>拟态控件</h2>
+            <p>双光源阴影做的凹凸质感：按住看回弹，转旋钮看角度</p>
+          </div>
+        </div>
+        <div class="stage neu-stage">
+          <div class="neu-knob" id="neuKnob" role="slider" tabindex="0" aria-label="拟态旋钮" aria-valuemin="0" aria-valuemax="100" aria-valuenow="34">
+            <div class="neu-around">
+              <div class="neu-handle">
+                <div class="neu-btnwrap">
+                  <div class="neu-inside" id="neuInside">
+                    <span class="neu-dot"></span>
+                    <span class="neu-dot"></span>
+                    <span class="neu-dot"></span>
+                    <span class="neu-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="neu-side">
+            <div class="neu-readout"><span id="neuValue">34</span><small>档位</small></div>
+            <div class="neu-keys">
+              <button class="neu-key" type="button" data-neu="raised">凸</button>
+              <button class="neu-key is-inset" type="button" data-neu="inset">凹</button>
+              <button class="neu-key" type="button" id="neuLight" data-neu="light">灯</button>
+            </div>
+            <p class="stage-tip">按住按钮不松手</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="buttons" data-keys="按钮 button 升级 pro 光泽 扫光 渐变 悬停 点击">
+        <div class="card-head">
+          <span class="card-idx">04</span>
+          <div class="card-head-main">
+            <h2>按钮</h2>
+            <p>两个方向的细节：反差扫光，和渐变高光</p>
+          </div>
+        </div>
+        <div class="stage btn-stage">
+          <div class="btn-row">
+            <button class="pro-btn" id="proBtn" type="button">
+              <span class="pro-label">升级 Pro</span>
+              <svg class="pro-icon" viewBox="0 0 1024 1024" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M855.04 463.872l-322.56-331.776a29.03 29.03 0 0 0-40.96 0L168.96 463.872c-9.216 9.728-2.56 26.112 10.752 26.112H327.68v243.712c0 1.536 1.536 3.072 3.072 3.072h362.496c1.536 0 3.072-1.536 3.072-3.072V489.984h147.968a15.36 15.36 0 0 0 10.752-26.112z"/></svg>
+              <span class="pro-sweep" aria-hidden="true"></span>
+            </button>
+            <button class="sheen-btn" id="sheenBtn" type="button">
+              <span>确认提交</span>
+              <span class="sheen" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="btn-note" id="btnNote" aria-live="polite">点一下按钮看状态变化</p>
+        </div>
+      </section>
+
+      <section class="card" id="launch" data-keys="启动 launch 开机 灯光 旋转 涟漪 按钮 动效">
+        <div class="card-head">
+          <span class="card-idx">05</span>
+          <div class="card-head-main">
+            <h2>启动按钮</h2>
+            <p>点一下亮起旋转灯光，再点一下熄灭</p>
+          </div>
+        </div>
+        <div class="stage launch-stage">
+          <button class="launch" id="launchBtn" type="button" aria-pressed="false" aria-label="启动">
+            <span class="launch-shadow" aria-hidden="true"></span>
+            <span class="launch-mid">
+              <span class="launch-spot" aria-hidden="true"></span>
+              <span class="launch-btn-face">
+                <span class="launch-light" aria-hidden="true"></span>
+                <span class="launch-center">
+                  <span class="launch-icon" aria-hidden="true">
+                    <svg viewBox="0 0 43 43" fill="none" width="24" height="24"><rect x="10" y="10" width="23" height="23" rx="2" stroke="currentColor" stroke-width="4"/><rect x="17" y="17" width="9" height="9" rx="2" fill="currentColor"/></svg>
+                  </span>
+                  <span class="launch-word" aria-hidden="true"><i style="--i:1">L</i><i style="--i:2">A</i><i style="--i:3">U</i><i style="--i:4">N</i><i style="--i:5">C</i><i style="--i:6">H</i></span>
+                  <span class="launch-status" id="launchStatus">START</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <p class="stage-tip" id="launchNote">灯灭 · 点击启动</p>
+        </div>
+      </section>
+
+      <section class="card" id="drop" data-keys="水滴 drop 液态 形变 点击 涟漪 水滴石穿">
+        <div class="card-head">
+          <span class="card-idx">06</span>
+          <div class="card-head-main">
+            <h2>水滴</h2>
+            <p>点一下它会晃，点空白处会生成新的水珠</p>
+          </div>
+        </div>
+        <div class="stage drop-stage" id="dropStage">
+          <span class="drop-hint" aria-hidden="true">点击水面</span>
+          <div class="drop" id="dropRoot" role="button" tabindex="0" aria-label="水滴">
+            <span class="drop-spec sp1" aria-hidden="true"></span>
+            <span class="drop-spec sp2" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="nav" data-keys="导航栏 navbar 菜单 下划线 胶囊 下拉 网站 头部">
+        <div class="card-head">
+          <span class="card-idx">07</span>
+          <div class="card-head-main">
+            <h2>导航栏</h2>
+            <p>三种风格实时切换，菜单还能真的点开</p>
+          </div>
+        </div>
+        <div class="stage nav-stage">
+          <div class="seg-row" role="group" aria-label="导航风格">
+            <button class="seg is-on" type="button" data-variant="a">A 极简</button>
+            <button class="seg" type="button" data-variant="b">B 下划线</button>
+            <button class="seg" type="button" data-variant="c">C 胶囊</button>
+          </div>
+          <div class="nav-preview">
+            <header class="pv-nav nav-a" id="pvNav">
+              <span class="pv-logo"><span class="pv-mark" aria-hidden="true">◈</span>LOGO</span>
+              <nav class="pv-links" aria-label="演示导航">
+                <button class="pv-link is-on" type="button">首页</button>
+                <button class="pv-link pv-has-drop" type="button" id="pvDropBtn" aria-expanded="false">组件 <span class="pv-caret" aria-hidden="true">▾</span></button>
+                <button class="pv-link" type="button">文档</button>
+                <button class="pv-link" type="button">关于</button>
+              </nav>
+              <button class="pv-cta" type="button">进入</button>
+              <div class="pv-drop" id="pvDrop" hidden>
+                <a class="pv-drop-link" href="#glass">液态玻璃</a>
+                <a class="pv-drop-link" href="#knob">机械旋钮</a>
+                <a class="pv-drop-link" href="#buttons">按钮</a>
+                <a class="pv-drop-link" href="#launch">启动按钮</a>
+              </div>
+            </header>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="glow" data-keys="发光输入框 input 渐变 边框 AI 表单 聚焦 输入">
+        <div class="card-head">
+          <span class="card-idx">08</span>
+          <div class="card-head-main">
+            <h2>发光输入框</h2>
+            <p>聚焦时边框流动，输入后回车看它长出气泡</p>
+          </div>
+        </div>
+        <div class="stage glow-stage">
+          <form class="glow-form" id="glowForm" autocomplete="off">
+            <span class="glow-ring" aria-hidden="true"></span>
+            <input class="glow-input" id="glowInput" type="text" placeholder="描述你想要的界面…" aria-label="描述你想要的界面">
+            <button class="glow-send" type="submit" aria-label="发送">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+          <div class="glow-out" id="glowOut" aria-live="polite"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <p class="empty-note" id="emptyNote" hidden>没有匹配的效果，换个关键词试试。</p>
+
+    <footer class="foot">
+      <span>演示页 · 仅客户端效果，不发送任何数据</span>
+      <a href="#top">回到顶部</a>
+    </footer>
+  </main>
+</div>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

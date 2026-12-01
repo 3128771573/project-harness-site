@@ -1,0 +1,9 @@
+node_modules
+dist
+.test-artifacts
+.npm-cache
+tests
+check-sfc.mjs
+.env
+.env.*
+*.log

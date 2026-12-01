@@ -1,0 +1,49 @@
+{
+  "slug": "c-loop-sum",
+  "category": "C语言/入门",
+  "content": {
+    "title": "C语言入门：用for循环计算1到10的和",
+    "summary": "十几行C代码，认识变量、for循环和printf。可直接复制源码，或下载含运行脚本的小项目。",
+    "language": "C",
+    "difficulty": "入门",
+    "tags": [
+      "for循环",
+      "求和",
+      "入门示例"
+    ],
+    "series": "C语言入门",
+    "series_order": 1,
+    "readme": "# C语言入门：用for循环计算1到10的和\n\n一个很小的C语言示例，用变量、for循环和printf完成计算。只使用C标准库，不需要第三方依赖。\n\n## 运行前准备\n\n需要支持C11的编译器。Windows或Linux可以在终端输入gcc --version；macOS可以输入cc --version。能看到版本号，就可以继续。若提示找不到命令，请先安装C编译器并配置PATH。\n\n## 最简单的运行方式\n\n下载并解压整个项目。Windows已有GCC时，双击run-windows.bat。macOS或Linux在项目目录执行sh run-unix.sh。\n\n也可以直接复制网页中的运行命令，手动编译main.c后运行。\n\n## 预期输出\n\n```text\n1 + 2 + ... + 10 = 55\n```\n\n## 代码里发生了什么\n\nn表示要加到哪个数字，total从0开始。循环让i从1走到n，每次把i加进total，最后打印结果。\n\n## 自己改一下\n\n把n从10改成100，重新编译并运行，结果应为5050。修改源码后，需要再次编译，才会看到新结果。\n\n这是一个固定小范围的入门示例；不处理用户输入，也没有联网、文件读写或额外依赖。\n",
+    "guide": {
+      "prerequisites": "本例只使用C标准库，没有第三方依赖。\n需要支持C11的编译器。先检查 gcc --version；macOS可检查 cc --version。\n能看到版本号就可以继续。若提示找不到命令，请先安装C编译器，并确保编译器在PATH中。\n下载并解压项目后，在项目文件夹中打开终端。",
+      "windows": "gcc main.c -std=c11 -Wall -Wextra -o demo.exe\n.\\demo.exe",
+      "macos": "cc main.c -std=c11 -Wall -Wextra -o demo\n./demo",
+      "linux": "gcc main.c -std=c11 -Wall -Wextra -o demo\n./demo",
+      "expected": "1 + 2 + ... + 10 = 55\n\n试一试：把main.c中的n改成100，重新编译运行，结果应为5050。",
+      "troubleshooting": "找不到gcc或cc：编译器未安装，或未加入PATH。\n提示main.c不存在：检查终端当前目录，先进入解压后的项目文件夹。\nWindows双击程序窗口一闪而过：使用run-windows.bat，或在终端中运行demo.exe。\n修改代码后结果没变：请先重新编译。\nmacOS/Linux脚本：在项目目录执行 sh run-unix.sh，不需要先修改执行权限。"
+    },
+    "files": [
+      {
+        "path": "main.c",
+        "content": "#include <stdio.h>\n\nint main(void)\n{\n    const int n = 10;\n    int total = 0;\n\n    /* Add the integers from 1 through n. */\n    for (int i = 1; i <= n; i++) {\n        total += i;\n    }\n\n    printf(\"1 + 2 + ... + %d = %d\\n\", n, total);\n    return 0;\n}\n"
+      },
+      {
+        "path": "README.md",
+        "content": "# C语言入门：用for循环计算1到10的和\n\n一个很小的C语言示例，用变量、for循环和printf完成计算。只使用C标准库，不需要第三方依赖。\n\n## 运行前准备\n\n需要支持C11的编译器。Windows或Linux可以在终端输入gcc --version；macOS可以输入cc --version。能看到版本号，就可以继续。若提示找不到命令，请先安装C编译器并配置PATH。\n\n## 最简单的运行方式\n\n下载并解压整个项目。Windows已有GCC时，双击run-windows.bat。macOS或Linux在项目目录执行sh run-unix.sh。\n\n也可以直接复制网页中的运行命令，手动编译main.c后运行。\n\n## 预期输出\n\n```text\n1 + 2 + ... + 10 = 55\n```\n\n## 代码里发生了什么\n\nn表示要加到哪个数字，total从0开始。循环让i从1走到n，每次把i加进total，最后打印结果。\n\n## 自己改一下\n\n把n从10改成100，重新编译并运行，结果应为5050。修改源码后，需要再次编译，才会看到新结果。\n\n这是一个固定小范围的入门示例；不处理用户输入，也没有联网、文件读写或额外依赖。\n"
+      },
+      {
+        "path": "run-windows.bat",
+        "content": "@echo off\r\ncd /d \"%~dp0\"\r\nwhere gcc >nul 2>&1\r\nif errorlevel 1 (\r\n    echo GCC not found. Install a C compiler and add gcc to PATH.\r\n    pause\r\n    exit /b 1\r\n)\r\ngcc main.c -std=c11 -Wall -Wextra -o demo.exe\r\nif errorlevel 1 (\r\n    pause\r\n    exit /b 1\r\n)\r\ndemo.exe\r\npause\r\n"
+      },
+      {
+        "path": "run-unix.sh",
+        "content": "#!/bin/sh\nset -eu\ncd \"$(dirname \"$0\")\"\nif ! command -v cc >/dev/null 2>&1; then\n    echo \"C compiler not found. Install a C compiler, then run this script again.\"\n    exit 1\nfi\ncc main.c -std=c11 -Wall -Wextra -o demo\n./demo\n"
+      }
+    ],
+    "main_file": "main.c",
+    "license": "示例代码，可复制修改",
+    "release_note": "初始示例：循环求和、项目说明及Windows/macOS/Linux运行方式。",
+    "pinned": true,
+    "sort_order": 0
+  }
+}

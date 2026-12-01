@@ -1,0 +1,13 @@
+// Compatibility launcher for the repository's mocked-API browser tests only.
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module')
+const root=path.resolve(__dirname,'..'),directory=path.join(root,'frontend/tests')
+const allowed=new Set(['home-smoke.cjs','workspace-smoke.cjs','contact-smoke.cjs','quality-smoke.cjs','admin-polish-smoke.cjs','public-account-audit-smoke.cjs','admin-security-usability-smoke.cjs','availability-storage-regression.cjs','orders-regression.cjs','lookup-routes-regression.cjs','maintenance-editor-regression.cjs','showcase-privacy-smoke.cjs','smooth-interaction-smoke.cjs','theme-transition-smoke.cjs'])
+const file=path.resolve(process.argv[2]||'')
+if(path.dirname(file)!==directory||!allowed.has(path.basename(file)))throw new Error('Only allowlisted mocked-API browser tests are accepted. Real-API security/maintenance tests need isolated QA setup.')
+const base=new URL(process.env.HARNESS_PREVIEW_URL||'http://127.0.0.1:5174')
+if(!['127.0.0.1','localhost','[::1]'].includes(base.hostname))throw new Error('Use a local preview, never production')
+process.env.HARNESS_PREVIEW_URL=base.href.replace(/\/$/,'')
+const test=new Module(file,module);test.filename=file;test.paths=Module._nodeModulePaths(path.dirname(file))
+const original=test.require.bind(test)
+test.require=name=>original(name==='playwright'?'playwright-core':name)
+test._compile(fs.readFileSync(file,'utf8'),file)

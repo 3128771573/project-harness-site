@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资源分享示例</title>
+  <link rel="stylesheet" href="./share.css">
+  <script type="module" src="./share.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <h1>资源分享示例</h1>
+    <p id="download-notice" hidden>下载已开始。</p>
+    <article data-file="example">
+      <h2>示例文档</h2>
+      <a class="download" href="?download=example">下载</a>
+      <a class="original" href="./example.txt" download="example.txt">原文件</a>
+    </article>
+    <button id="copy-share" type="button" hidden>复制页面链接</button>
+    <p id="share-notice" aria-live="polite" hidden></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ---- Node ----
+node_modules/
+dist/
+*.local
+
+# ---- Env & secrets ----
+.env
+.env.*
+!.env.example
+!.env.prod.example
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- Docker ----
+*.log
+
+.npm-cache/
+.pytest_cache/
+.test-packages/
+.test-artifacts/
+.deploy-work/
+
+# Local data and generated artifacts
+*.sqlite*
+*.db
+*.dump
+*.bak
+*.pem
+*.key
+*.pfx
+*.p12
+*.sql.gz
+/outputs/
+/uploads/
+/backups/
+/backend/pytest-of-*/
+/frontend/public/practice/marx-bank.*
+/frontend/public/resources/*
+!/frontend/public/resources/example/

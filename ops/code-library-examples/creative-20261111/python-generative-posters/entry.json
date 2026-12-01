@@ -1,0 +1,40 @@
+{
+  "slug": "python-generative-posters",
+  "category": "创意编程/Python",
+  "content": {
+    "title": "Python几何海报：用数学生成壁纸",
+    "summary": "用Python标准库生成潮汐线条与轨道椭圆海报。支持种子、三套配色、自定义标题，输出可无限缩放和继续编辑的SVG。",
+    "language": "Python",
+    "languages": [
+      "Python"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "target": "Python 3.9+ / 标准库",
+    "tags": [
+      "Python标准库",
+      "生成艺术",
+      "SVG",
+      "壁纸"
+    ],
+    "readme": "# Python几何海报：用数学生成壁纸\n\n用Python标准库生成潮汐线条与轨道椭圆海报。支持种子、三套配色、自定义标题，输出可无限缩放和继续编辑的SVG。\n\n## 零依赖启动\n\n需要Python 3.9或更新版本，无需pip安装包。Windows可以双击run-windows.bat；macOS/Linux运行sh run-unix.sh。生成的poster.svg可直接用浏览器打开，或导入矢量绘图软件。\n\n## 几个配方\n\n```sh\npython poster.py --style tides --palette mint --seed 42 --title \"SLOW SIGNALS\" --output tides.svg\npython poster.py --style orbit --palette violet --seed 7 --title \"AFTER HOURS\" --output orbit.svg\npython poster.py --style tides --palette paper --seed 108 --title \"SOFT TERRAIN\" --output paper.svg\n```\n\nmacOS/Linux通常使用python3代替python；Windows也可使用py -3。查看全部参数执行python poster.py --help。\n\n## 原理\n\n潮汐样式由118条曲线组成；每条曲线叠加两组正弦波，并用包络函数让波纹在边缘平缓收束。轨道样式由160个缓慢旋转、平移和扩张的椭圆组成。random.Random(seed)决定初始相位，所以相同参数可复现。\n\n输出是1440×960画布的SVG文本，包含标题、渐变和裁剪区域，不需要绘图库。create_svg可以导入其他Python程序复用；没有依赖命令行状态。\n\n## 保存与修改\n\n默认不覆盖已有文件。换一个输出文件名，或确认要替换时添加--force。标题最多28个字符，自动转义XML特殊字符；中文字体由查看设备提供，跨设备样式可能不同。只有SVG导出；需要PNG时可用自己熟悉的图片工具转换。\n\n## 文件与练习\n\nposter.py为完整源码，sample.svg为实际运行样图。可以在PALETTES中加新配色，改变波纹频率或椭圆角速度。过多路径会增加文件大小与渲染压力，当前数量可作为起点。\n\n全部计算与文件输出发生在本机；不采集数据、不上传图片。\n\n## 使用许可\n\n本项目为本次代码库制作的原创示例，以MIT许可发布，允许复制、学习与修改。完整条款见LICENSE。预览图来自实际程序运行。\n",
+    "guide": {
+      "prerequisites": "安装Python 3.9或更新版本。先运行python --version（macOS/Linux通常为python3）。仅用标准库，无需pip。",
+      "windows": "py -3 poster.py --style tides --seed 42 --output poster.svg\nstart poster.svg",
+      "macos": "python3 poster.py --style tides --seed 42 --output poster.svg\nopen poster.svg",
+      "linux": "python3 poster.py --style tides --seed 42 --output poster.svg\nxdg-open poster.svg",
+      "expected": "生成1440×960潮汐线条SVG海报，可在浏览器打开。更改style、palette、seed与title生成不同图案。",
+      "troubleshooting": "找不到python/py：检查Python安装；也可尝试python3。文件已存在：换一个输出名，或明确想覆盖时添加--force。中文标题字体由系统决定；不会自动下载字体。"
+    },
+    "main_file": "poster.py",
+    "license": "MIT · Harness原创示例",
+    "series": "代码游乐场",
+    "series_order": 6,
+    "release_note": "首发v1：完整源码、离线运行指南与实际效果预览。",
+    "pinned": false,
+    "sort_order": 16
+  }
+}

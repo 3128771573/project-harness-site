@@ -1,0 +1,507 @@
+/* ===== 仪表盘 / 系统监控 视觉增强（在 admin.css 之外单独引入，只在需要的页生效） ===== */
+
+/* 工具栏：刷新频率分段控件 */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+}
+
+.seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--admin-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 6px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+
+.seg button:hover {
+  color: var(--admin-text);
+}
+
+.seg button.active {
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+}
+
+.sample-time {
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sample-time b {
+  color: var(--admin-text);
+  font-weight: 600;
+}
+
+/* 顶部运行概览 */
+.monitor-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--admin-border);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(99, 102, 241, 0.16), transparent 55%),
+    radial-gradient(110% 130% at 100% 0%, rgba(6, 182, 212, 0.12), transparent 60%),
+    var(--admin-card);
+  padding: 20px 22px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 30px -18px rgba(2, 6, 23, 0.9);
+}
+
+.monitor-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--admin-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--admin-border) 1px, transparent 1px);
+  background-size: 34px 34px;
+  opacity: 0.14;
+  mask-image: radial-gradient(120% 90% at 50% 0%, #000 30%, transparent 80%);
+}
+
+.hero-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--admin-text);
+}
+
+.hero-meta {
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gauges {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gauge-tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--admin-bg) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--admin-border) 70%, transparent);
+  min-width: 0;
+}
+
+.gauge-tile .facts {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+  white-space: nowrap;
+}
+
+.fact b {
+  color: var(--admin-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 趋势小图 */
+.trend-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--admin-border) 80%, transparent);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.trend-cell {
+  min-width: 0;
+}
+
+.trend-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+  margin-bottom: 4px;
+}
+
+.trend-label b {
+  color: var(--admin-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 详情卡片 */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.detail-card {
+  border-radius: 14px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-card);
+  padding: 16px 18px;
+  box-shadow: 0 8px 24px -20px rgba(2, 6, 23, 0.9);
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.detail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--admin-text);
+}
+
+.detail-title .ico {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(6, 182, 212, 0.16));
+  color: #a5b4fc;
+  font-size: 12px;
+}
+
+.detail-sub {
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+/* 内存分段条 */
+.seg-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--admin-border);
+  margin: 4px 0 12px;
+}
+
+.seg-bar i {
+  display: block;
+  height: 100%;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* 负载条 */
+.loadbars {
+  display: grid;
+  gap: 9px;
+}
+
+.loadrow {
+  display: grid;
+  grid-template-columns: 46px 1fr 54px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+.loadrow .track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--admin-border);
+  overflow: hidden;
+}
+
+.loadrow .fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #06b6d4);
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.loadrow b {
+  text-align: right;
+  color: var(--admin-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 网络面板 */
+.net-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.net-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--admin-border);
+  background: color-mix(in srgb, var(--admin-bg) 45%, transparent);
+}
+
+.net-tile .arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.net-tile.down .arrow {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+}
+
+.net-tile.up .arrow {
+  background: linear-gradient(135deg, #34d399, #059669);
+}
+
+.net-tile.total .arrow {
+  background: linear-gradient(135deg, #a78bfa, #7c3aed);
+}
+
+.net-tile .k {
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+  letter-spacing: 0.02em;
+}
+
+.net-tile .v {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.net-tile .v.small {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* 系统信息 tiles */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.info-tile {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--admin-border);
+  background: color-mix(in srgb, var(--admin-bg) 40%, transparent);
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.info-tile:hover {
+  transform: translateY(-1px);
+  border-color: rgba(99, 102, 241, 0.45);
+}
+
+.info-tile .k {
+  font-size: 11px;
+  color: var(--admin-text-muted);
+  letter-spacing: 0.03em;
+  margin-bottom: 3px;
+}
+
+.info-tile .v {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--admin-text);
+  word-break: break-all;
+  line-height: 1.35;
+}
+
+.info-tile .v.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 温度 / 标签 */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border);
+  background: color-mix(in srgb, var(--admin-bg) 45%, transparent);
+  font-size: 12px;
+  color: var(--admin-text-muted);
+}
+
+.chip b {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 仪表盘快捷入口 */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.quick-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-card);
+  color: var(--admin-text);
+  text-decoration: none;
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.quick-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 0 12px 24px -18px rgba(99, 102, 241, 0.8);
+}
+
+.quick-card .qi {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.quick-card .qt {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quick-card .qs {
+  font-size: 11.5px;
+  color: var(--admin-text-muted);
+  margin-top: 2px;
+}
+
+/* KPI 卡片上的趋势线 */
+.stat-trend {
+  margin-top: 10px;
+  opacity: 0.9;
+}
+
+.stat-card .spark-slot {
+  position: absolute;
+  inset: auto 14px 10px 14px;
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  .gauges,
+  .detail-grid,
+  .net-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .trend-box {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 与工作区的中性卡片风格保持一致。 */
+.monitor-hero { box-shadow:none; background:var(--admin-card); padding:24px; }.monitor-hero::after { opacity:.055; }.gauge-tile { background:var(--bg-card); border:1px solid var(--admin-border); }.quick-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }.quick-card { box-shadow:none; }.seg button.active { background:var(--primary-color); box-shadow:none; }@media(max-width:700px) { .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.monitor-hero { padding:18px; } }@media(prefers-reduced-motion:reduce) { .pulse-dot::after { animation:none; } }

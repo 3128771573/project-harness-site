@@ -1,0 +1,16 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+PyJWT==2.10.1
+email-validator==2.2.0
+python-multipart==0.0.20
+Pillow==11.1.0
+py-ip2region==3.0.6
+cryptography==50.0.2
+webauthn==3.0.1
+reportlab==4.5.1

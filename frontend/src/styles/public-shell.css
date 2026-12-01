@@ -1,0 +1,16 @@
+/* One palette and persistent header across the public site. Workspaces keep theirs. */
+html{scrollbar-gutter:stable}
+.public-shell{
+  --bg-primary:#0d1112;--bg-secondary:#182020;--bg-card:#121819;
+  --bg-input:#121819;--bg-hover:#ffffff08;--bg-active:color-mix(in srgb,var(--primary-color) 12%,transparent);
+  --text-primary:#e7efec;--text-secondary:#a7b8b0;--text-muted:#94a39e;--text-inverse:#06271c;
+  --border-color:#27312e;--border-light:#27312e;
+  --primary-color:var(--site-accent,#00efbe);--primary-hover:var(--primary-color);--accent-color:var(--primary-color);
+  --bg:var(--bg-primary);--bg-alt:var(--bg-secondary);--card:var(--bg-card);--text:var(--text-primary);--border:var(--border-color);
+  background:var(--bg-primary);color:var(--text-primary);min-height:100dvh;
+}
+html[data-theme='light'] .public-shell{
+  --bg-primary:#f5f8f6;--bg-secondary:#edf4ef;--bg-card:#fff;--bg-input:#fff;--bg-hover:#18312708;
+  --text-primary:#183127;--text-secondary:#596f64;--text-muted:#5f7669;--text-inverse:#fff;
+  --border-color:#dbe5df;--border-light:#dbe5df;--primary-color:var(--site-accent,#087e61);
+}

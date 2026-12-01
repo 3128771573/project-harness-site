@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<title>特效实验室 · Sandbox Lab</title>
+<meta name="description" content="四个可交互的 CSS / Canvas 特效模块：毛玻璃生成器、3D 卡片倾斜、故障文字与打字机、Canvas 粒子背景。纯前端，可复制代码。">
+<link rel="stylesheet" href="assets/lab.css?v=20261029b">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="bg-a"></span><span class="bg-b"></span><span class="bg-grid"></span></div>
+
+<header class="bar" id="top">
+  <a class="brand" href="../">
+    <span class="brand-mark" aria-hidden="true">◆</span>
+    <span class="brand-txt"><b>特效实验室</b><small>CSS MAGIC LAB</small></span>
+  </a>
+  <nav class="bar-nav" aria-label="模块导航">
+    <a href="#glass">毛玻璃</a>
+    <a href="#tilt">3D 倾斜</a>
+    <a href="#glitch">故障文字</a>
+    <a href="#particles">粒子</a>
+  </nav>
+  <div class="bar-act">
+    <a class="bar-link" href="../">← 返回首页</a>
+    <button class="theme" id="themeBtn" type="button" aria-pressed="true" title="切换深色 / 浅色">
+      <span class="theme-ico" id="themeIcon" aria-hidden="true">☾</span>
+      <span class="theme-txt" id="themeLabel">深色</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">CSS Magic · 4 个可拆可抄的模块</p>
+    <h1>把特效调到你喜欢的样子</h1>
+    <p class="lede">每个模块都真的能玩：拖滑块、动鼠标、改文字，代码在右侧实时更新，复制走就能用。全部浏览器内计算，不联网、不上传。</p>
+    <div class="chips"><span>零依赖</span><span>实时出码</span><span>深浅主题</span><span>手机可用</span></div>
+  </section>
+
+  <!-- ============ 01 毛玻璃 ============ -->
+  <article class="mod" id="glass">
+    <header class="mod-head">
+      <span class="mod-idx">01</span>
+      <div>
+        <h2>毛玻璃生成器</h2>
+        <p>拖动模糊、通透、饱和度与圆角，看玻璃后面的彩色光斑怎么被吃掉；右侧代码同步生成，可一键复制。</p>
+      </div>
+    </header>
+    <div class="mod-body">
+      <div class="stage stage-glass">
+        <span class="blob blob-a" aria-hidden="true"></span>
+        <span class="blob blob-b" aria-hidden="true"></span>
+        <span class="blob blob-c" aria-hidden="true"></span>
+        <div class="glass-card" id="gCard">
+          <b>GLASS MATERIAL</b>
+          <span>玻璃材质卡片</span>
+          <small>背景模糊 + 饱和度提升，才是通透感的来源</small>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>模糊</span><input id="gBlur" type="range" min="0" max="40" step="1" value="16"><output id="gBlurV">16px</output></label>
+          <label class="ctrl"><span>通透</span><input id="gAlpha" type="range" min="4" max="90" step="1" value="14"><output id="gAlphaV">14%</output></label>
+          <label class="ctrl"><span>饱和度</span><input id="gSat" type="range" min="100" max="220" step="1" value="165"><output id="gSatV">165%</output></label>
+          <label class="ctrl"><span>圆角</span><input id="gRadius" type="range" min="0" max="32" step="1" value="20"><output id="gRadiusV">20px</output></label>
+          <label class="ctrl"><span>描边</span><input id="gBorder" type="range" min="0" max="80" step="1" value="26"><output id="gBorderV">26%</output></label>
+        </div>
+        <div class="row">
+          <div class="seg" role="group" aria-label="预设">
+            <button type="button" class="seg-btn is-on" data-preset="ios">iOS 风</button>
+            <button type="button" class="seg-btn" data-preset="geek">极客暗</button>
+            <button type="button" class="seg-btn" data-preset="milk">牛奶</button>
+          </div>
+          <button class="btn ghost" type="button" id="gReset">重置</button>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-tag">CSS</span><button class="mini" type="button" data-copy="gCode">复制</button></div>
+          <pre class="code-body" id="gCode"></pre>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ 02 3D 倾斜 ============ -->
+  <article class="mod" id="tilt">
+    <header class="mod-head">
+      <span class="mod-idx">02</span>
+      <div>
+        <h2>3D 卡片倾斜</h2>
+        <p>鼠标在卡片上移动时按位置算 rotateX / rotateY，高光跟着指针走；最大角度与缩放可调，手机触摸也能玩。</p>
+      </div>
+    </header>
+    <div class="mod-body">
+      <div class="stage stage-tilt" id="tStage">
+        <div class="tilt-card" id="tCard">
+          <span class="tilt-glow" aria-hidden="true"></span>
+          <span class="tilt-badge">HOVER ME</span>
+          <b>会跟着你转的卡片</b>
+          <small>指针位置 → 旋转角度；高光位置 → 反光方向</small>
+          <span class="tilt-readout"><i id="tReadout">0° / 0°</i></span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>最大角度</span><input id="tAngle" type="range" min="0" max="30" step="1" value="14"><output id="tAngleV">14°</output></label>
+          <label class="ctrl"><span>缩放</span><input id="tScale" type="range" min="100" max="110" step="1" value="104"><output id="tScaleV">1.04</output></label>
+          <label class="ctrl"><span>顺滑度</span><input id="tSmooth" type="range" min="6" max="30" step="1" value="14"><output id="tSmoothV">14</output></label>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="tGlare" checked>高光跟随</label>
+          <label class="check"><input type="checkbox" id="tShadow" checked>投影加深</label>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-tag">JS</span><button class="mini" type="button" data-copy="tCode">复制</button></div>
+          <pre class="code-body" id="tCode"></pre>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ 03 故障文字 / 打字机 ============ -->
+  <article class="mod" id="glitch">
+    <header class="mod-head">
+      <span class="mod-idx">03</span>
+      <div>
+        <h2>故障文字与打字机</h2>
+        <p>同一句话，三种玩法：RGB 撕裂的故障效果、逐字打出的打字机、或者两个一起上。文字随时可改。</p>
+      </div>
+    </header>
+    <div class="mod-body">
+      <div class="stage stage-glitch">
+        <div class="glitch-demo" id="gDemo">
+          <p class="glitch-line" id="glitchLine" data-text="SIGNAL LOST">SIGNAL LOST</p>
+          <p class="type-line"><span id="typeOut"></span><span class="caret" id="typeCaret" aria-hidden="true"></span></p>
+        </div>
+        <div class="glitch-meta"><span id="glitchMode">故障 + 打字机</span><span id="glitchStat">0 字</span></div>
+      </div>
+      <div class="panel">
+        <label class="field"><span>演示文字</span><input id="gText" type="text" maxlength="28" value="SIGNAL LOST" placeholder="输入一句话，最多 28 字"></label>
+        <div class="row">
+          <div class="seg" role="group" aria-label="模式">
+            <button type="button" class="seg-btn is-on" data-mode="both">两个都要</button>
+            <button type="button" class="seg-btn" data-mode="glitch">只要故障</button>
+            <button type="button" class="seg-btn" data-mode="type">只要打字</button>
+          </div>
+          <button class="btn primary" type="button" id="gReplay">重播</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>故障强度</span><input id="gAmp" type="range" min="0" max="10" step="1" value="6"><output id="gAmpV">6</output></label>
+          <label class="ctrl"><span>打字速度</span><input id="gSpeed" type="range" min="20" max="180" step="5" value="70"><output id="gSpeedV">70ms</output></label>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-tag">CSS</span><button class="mini" type="button" data-copy="glitchCode">复制</button></div>
+          <pre class="code-body" id="glitchCode"></pre>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ 04 Canvas 粒子 ============ -->
+  <article class="mod" id="particles">
+    <header class="mod-head">
+      <span class="mod-idx">04</span>
+      <div>
+        <h2>Canvas 粒子背景</h2>
+        <p>密度、速度、连线距离与配色都能调，左上角实时显示帧率 —— 拿手机开一下就知道低端机扛不扛得住。</p>
+      </div>
+    </header>
+    <div class="mod-body">
+      <div class="stage stage-canvas">
+        <canvas id="pCanvas" aria-label="粒子背景演示"></canvas>
+        <div class="canvas-hud">
+          <span class="hud-pill"><i id="pFps">--</i> FPS</span>
+          <button class="mini hud-btn" type="button" id="pPause">暂停</button>
+        </div>
+        <p class="canvas-hint">指针靠近时粒子会被轻轻推开</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>粒子数</span><input id="pCount" type="range" min="20" max="220" step="10" value="90"><output id="pCountV">90</output></label>
+          <label class="ctrl"><span>速度</span><input id="pSpeed" type="range" min="0" max="20" step="1" value="6"><output id="pSpeedV">0.6</output></label>
+          <label class="ctrl"><span>连线距离</span><input id="pLink" type="range" min="0" max="200" step="10" value="120"><output id="pLinkV">120</output></label>
+        </div>
+        <div class="row">
+          <div class="seg" role="group" aria-label="配色">
+            <button type="button" class="seg-btn is-on" data-palette="teal">青绿</button>
+            <button type="button" class="seg-btn" data-palette="violet">紫罗兰</button>
+            <button type="button" class="seg-btn" data-palette="amber">琥珀</button>
+          </div>
+          <label class="check"><input type="checkbox" id="pLinks" checked>显示连线</label>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="code-tag">JS</span><button class="mini" type="button" data-copy="pCode">复制</button></div>
+          <pre class="code-body" id="pCode"></pre>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <p class="foot-note">全部特效在浏览器内实时计算 · 不联网 · 不上传任何内容 · <a href="../">返回沙盒首页</a> · <a href="../effects/">8 组交互演示</a></p>
+</main>
+
+<footer class="foot">
+  <span>Sandbox Lab · 二级域名实验站</span>
+  <span>主站：<a href="https://www.platformharness.ltd" rel="noopener">www.platformharness.ltd</a></span>
+  <span>苏ICP备2026082466号-1</span>
+  <span><a href="https://beian.mps.gov.cn/#/query/webSearch?code=32011502014467" rel="noreferrer" target="_blank"><img src="/assets/police.png" alt="" width="16" height="16" style="vertical-align:-3px;margin-right:4px">苏公网安备32011502014467号</a></span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/lab.js?v=20261029b"></script>
+</body>
+</html>

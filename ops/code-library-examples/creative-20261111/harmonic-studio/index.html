@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>谐波绘图室 · Harness</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="common.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body style="--accent: #c8b8ff">
+    <header>
+      <div>
+        <div class="brand">HARNESS / CREATIVE CODING</div>
+        <h1>谐波绘图室</h1>
+        <p>两组振动、一点衰减，编织一张随参数变化的线稿。</p>
+      </div>
+      <div class="edition">
+        HARMONIC / STUDIO<br />LOCAL · NO DEPENDENCIES<br />COLLECTION / 2026.11
+      </div>
+    </header>
+    <main>
+      <section class="stage">
+        <div class="stage-top">
+          <span>OSCILLATION / LIVE PLOT</span><span>INTERACTIVE CANVAS</span>
+        </div>
+        <canvas id="canvas" aria-label="谐波绘图室交互画布"></canvas>
+        <div class="stage-bottom">
+          <span>x = sin(fx·t + φ)·e⁻ᵈᵗ / y = sin(fy·t)·e⁻ᵈᵗ</span
+          ><span>MADE WITH CODE</span>
+        </div>
+      </section>
+      <aside class="controls">
+        <h2>02 / 振动与相位</h2>
+        <label class="control"
+          ><span>横向频率<output for="fx"></output></span
+          ><input
+            id="fx"
+            type="range"
+            min="1"
+            max="6"
+            step="0.01"
+            value="3" /></label
+        ><label class="control"
+          ><span>纵向频率<output for="fy"></output></span
+          ><input
+            id="fy"
+            type="range"
+            min="1"
+            max="6"
+            step="0.01"
+            value="2" /></label
+        ><label class="control"
+          ><span>相位差（度）<output for="phase"></output></span
+          ><input
+            id="phase"
+            type="range"
+            min="0"
+            max="360"
+            step="1"
+            value="90" /></label
+        ><label class="control"
+          ><span>衰减系数<output for="decay"></output></span
+          ><input
+            id="decay"
+            type="range"
+            min="0"
+            max="0.04"
+            step="0.001"
+            value="0.008" /></label
+        ><label class="control"
+          ><span>预设图形</span
+          ><select id="preset">
+            <option value="weave">紫色织物</option>
+            <option value="petal">四叶花</option>
+            <option value="orbit">轨道结</option>
+          </select></label
+        >
+        <div class="actions">
+          <button id="draw">重新描绘</button><button id="toggle">暂停</button>
+        </div>
+        <div class="actions">
+          <button id="png">保存 PNG</button
+          ><button id="svg" class="primary">导出 SVG</button>
+        </div>
+        <p class="note">
+          频率比决定回环结构；相位差改变开口；衰减让线条逐渐收束。SVG保存完整曲线，可在矢量软件中继续编辑。
+        </p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </aside>
+    </main>
+    <footer>
+      <span>所有计算在浏览器本地完成 · 双击 index.html 即可运行</span
+      ><a href="https://platformharness.ltd/code" target="_blank" rel="noopener"
+        >Harness 代码库 ↗</a
+      >
+    </footer>
+  </body>
+</html>

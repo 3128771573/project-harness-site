@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>迷宫寻路实验室 · Harness</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="common.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body style="--accent: #a7d9ff">
+    <header>
+      <div>
+        <div class="brand">HARNESS / CREATIVE CODING</div>
+        <h1>迷宫寻路实验室</h1>
+        <p>看一条最短路径，如何从一片未知中生长出来。</p>
+      </div>
+      <div class="edition">
+        PATHFINDING / LAB<br />LOCAL · NO DEPENDENCIES<br />COLLECTION / 2026.11
+      </div>
+    </header>
+    <main>
+      <section class="stage">
+        <div class="stage-top">
+          <span>SEARCH / 39 × 25</span><span>INTERACTIVE CANVAS</span>
+        </div>
+        <canvas id="canvas" aria-label="迷宫寻路实验室交互画布"></canvas>
+        <div class="stage-bottom">
+          <span>Mint = start · Coral = goal · Gold = shortest path</span
+          ><span>MADE WITH CODE</span>
+        </div>
+      </section>
+      <aside class="controls">
+        <h2>04 / 让算法找路</h2>
+        <label class="control"
+          ><span>算法</span
+          ><select id="algorithm">
+            <option value="astar">A* · 曼哈顿启发式</option>
+            <option value="bfs">BFS · 广度优先</option>
+          </select></label
+        ><label class="control"
+          ><span>每帧展开节点<output for="speed"></output></span
+          ><input id="speed" type="range" min="1" max="40" step="1" value="6"
+        /></label>
+        <div class="toolbar" id="tools">
+          <button data-tool="wall" class="active">画墙</button
+          ><button data-tool="erase">擦除</button
+          ><button data-tool="start">起点</button
+          ><button data-tool="end">终点</button>
+        </div>
+        <div class="actions">
+          <button id="solve" class="primary">开始寻路</button
+          ><button id="pause">暂停</button>
+        </div>
+        <div class="actions">
+          <button id="maze">随机迷宫</button
+          ><button id="clear">空白地图</button>
+        </div>
+        <label class="control"
+          ><span>迷宫种子</span
+          ><input id="seed" type="number" min="1" max="999999" value="73"
+        /></label>
+        <div class="metrics">
+          <div class="metric">
+            <b id="visited">0</b><small>已展开节点</small>
+          </div>
+          <div class="metric">
+            <b id="distance">—</b><small>最短路径 / 步</small>
+          </div>
+        </div>
+        <div class="actions"><button id="export">保存地图 PNG</button></div>
+        <p class="note">
+          四方向移动，每步代价为1。绿色起点、珊瑚色终点；蓝色为已探索区域，金色为最终路径。编辑地图会停止当前搜索。A*和BFS都能在这里找到最短路径。
+        </p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </aside>
+    </main>
+    <footer>
+      <span>所有计算在浏览器本地完成 · 双击 index.html 即可运行</span
+      ><a href="https://platformharness.ltd/code" target="_blank" rel="noopener"
+        >Harness 代码库 ↗</a
+      >
+    </footer>
+  </body>
+</html>

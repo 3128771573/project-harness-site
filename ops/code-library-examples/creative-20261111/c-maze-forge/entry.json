@@ -1,0 +1,41 @@
+{
+  "slug": "c-maze-forge",
+  "category": "算法与数据结构/C语言",
+  "content": {
+    "title": "C语言迷宫工坊：从终端到SVG",
+    "summary": "纯C标准库实现迷宫生成与最短路径求解，同时输出终端字符图和可缩放SVG海报。带输入校验和分系统启动脚本。",
+    "language": "C",
+    "languages": [
+      "C"
+    ],
+    "platforms": [
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "target": "C11 / GCC、Clang等",
+    "tags": [
+      "C11",
+      "迷宫",
+      "DFS",
+      "BFS",
+      "SVG"
+    ],
+    "readme": "# C语言迷宫工坊：从终端到SVG\n\n纯C标准库实现迷宫生成与最短路径求解，同时输出终端字符图和可缩放SVG海报。带输入校验和分系统启动脚本。\n\n## 最快运行\n\n安装C编译器，下载并解压项目。Windows有GCC时双击run-windows.bat；macOS或Linux执行sh run-unix.sh。\n\n终端会打印迷宫，S是起点、E是终点、点号是路径。随后在项目目录生成maze.svg，用浏览器打开即可看到彩色地图。\n\n## 自定义迷宫\n\n```sh\n./maze 59 35 2026 my-maze.svg\n```\n\nWindows将./maze换成.\\maze.exe。参数依次为宽度、高度、随机种子和输出文件。宽高必须是5—99的奇数，种子范围为1—2147483647。文件路径包含空格时加引号。默认或自定义输出路径已有文件时会覆盖该SVG，请选择合适文件名。\n\n## 代码结构\n\nmain.c中generate使用显式栈做DFS回溯，不依赖递归。solve使用队列做BFS，parent记录前驱，找到终点后反向恢复路径。save_svg把每一格写成SVG矩形，只写入程序生成的数字与固定颜色。\n\n随机数生成器使用固定宽度uint32_t的xorshift，同一组参数产生相同地图。所有数组按99×99上限分配，输入经过strtol、溢出检查和范围校验。\n\n## 学习路线\n\n先读generate理解栈与回溯，再读solve理解队列与最短路，最后修改save_svg的颜色和单元格样式。可以加一个只生成不显示答案的导出选项，做自己的迷宫题。\n\n## 边界\n\n只用C11标准库，无第三方库、网络请求或系统命令。迷宫为四方向无权图。示例输出sample.svg由实际运行产生，可先打开看效果。\n\n## 使用许可\n\n本项目为本次代码库制作的原创示例，以MIT许可发布，允许复制、学习与修改。完整条款见LICENSE。预览图来自实际程序运行。\n",
+    "guide": {
+      "prerequisites": "安装支持C11的编译器。Windows建议已有GCC并加入PATH；macOS需命令行开发工具；Linux需cc或gcc。无第三方库。",
+      "windows": "gcc main.c -std=c11 -Wall -Wextra -O2 -o maze.exe\n.\\maze.exe\nstart maze.svg",
+      "macos": "cc main.c -std=c11 -Wall -Wextra -O2 -o maze\n./maze\nopen maze.svg",
+      "linux": "cc main.c -std=c11 -Wall -Wextra -O2 -o maze\n./maze\nxdg-open maze.svg",
+      "expected": "打印含S、E和解路径的字符迷宫，输出种子和最短距离，并生成maze.svg彩色地图。",
+      "troubleshooting": "找不到gcc/cc：安装编译器并检查PATH。请在项目目录运行；宽高必须是5到99的奇数，种子为正整数。输出文件夹需可写；输出SVG会覆盖同名文件。"
+    },
+    "main_file": "main.c",
+    "license": "MIT · Harness原创示例",
+    "series": "代码游乐场",
+    "series_order": 5,
+    "release_note": "首发v1：完整源码、离线运行指南与实际效果预览。",
+    "pinned": false,
+    "sort_order": 15
+  }
+}

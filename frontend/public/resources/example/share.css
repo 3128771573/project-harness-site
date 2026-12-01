@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light dark;
+  --background: #f4f0e8;
+  --paper: #fffcf6;
+  --ink: #2c251a;
+  --muted: #675b49;
+  --border: #d8cbb5;
+  --accent: #795011;
+  --button-text: #fffaf0;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1b1813;
+    --paper: #272117;
+    --ink: #f3ebdd;
+    --muted: #c8b697;
+    --border: #61543e;
+    --accent: #e3bb76;
+    --button-text: #261a0a;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { min-height: 100svh; margin: 0; display: grid; place-items: center; padding: 20px; }
+main { width: min(100%, 530px); padding: clamp(24px, 7vw, 50px); background: var(--paper); border: 1px solid var(--border); border-radius: 18px; }
+header { border-bottom: 1px solid var(--border); padding-bottom: 23px; }
+.format { margin: 0 0 12px; font-size: .875rem; color: var(--accent); font-weight: 600; }
+h1 { font: 600 clamp(2.3rem, 8vw, 3.6rem)/1.18 "Songti SC", SimSun, serif; margin: 0 0 16px; }
+.file-details { color: var(--muted); font-size: .92rem; margin: 0; }
+.files { padding: 0; margin: 0; list-style: none; }
+.files li { display: flex; flex-wrap: wrap; gap: 8px 15px; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.files h2 { margin: 0 0 3px; font-size: 1.06rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.download, .actions button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font: 600 .9rem system-ui, sans-serif; text-decoration: none; }
+.download { color: var(--button-text); background: var(--accent); border-color: var(--accent); }
+button { color: var(--ink); background: transparent; cursor: pointer; }
+a:not(.download) { color: var(--accent); }
+.download:hover, .actions button:hover { filter: brightness(.9); }
+:is(a, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.download-notice, .share-notice { color: var(--muted); margin: 16px 0 0; font-size: .88rem; line-height: 1.65; overflow-wrap: anywhere; }
+.qr { margin-top: 26px; color: var(--muted); font-size: .88rem; }
+.qr summary { width: fit-content; cursor: pointer; }
+.qr img { display: block; margin: 12px 0; max-width: 100%; height: auto; background: white; }

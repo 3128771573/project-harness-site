@@ -1,0 +1,206 @@
+// Optional UI regression: requires Playwright and a running Vite preview.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const base = process.env.HARNESS_PREVIEW_URL || 'http://127.0.0.1:5173';
+const output = path.resolve(__dirname, '../.test-artifacts');
+fs.mkdirSync(output, { recursive:true });
+(async () => {
+ const browser = await chromium.launch({ executablePath:process.env.HARNESS_BROWSER_PATH || undefined, headless:true });
+ try {
+  const context = await browser.newContext({viewport:{width:1440,height:1000}});
+  let profile = {uid:'owner-id',username:'owner',nickname:'Lin',email:null,role:'super_admin',avatar:null,bio:'把想法记录下来，让每次尝试都有迹可循。',created_time:'2026-09-01T00:00:00Z'};
+  let users = [{...profile,is_active:true},{uid:'member-id',username:'member',nickname:'',email:null,role:'user',is_active:true,created_time:'2026-10-19T00:00:00Z'}];
+  let sessions = [{id:'active-one',device:'电脑 Windows · Chrome',ip:'192.0.2.1',created_time:'2026-10-19T02:00:00Z',expires_at:'2099-01-01T00:00:00Z',revoked:false},{id:'old-one',device:'已注销设备',ip:'192.0.2.2',created_time:'2026-09-01T00:00:00Z',expires_at:'2026-09-02T00:00:00Z',revoked:true}];
+  let site = {site_name:'Harness',site_description:'个人自用网站，记录项目与日常探索。',icp_number:''};
+  const loginLogs = [{id:'log-one',device:'电脑 Windows · Chrome',ip:'192.0.2.1',success:true,reason:null,created_time:'2026-10-19T02:00:00Z'},{id:'log-two',device:'移动端 iOS · Safari',ip:'192.0.2.2',success:false,reason:'账号或密码错误',created_time:'2026-10-18T02:00:00Z'}];
+  const sys = {cpu:{percent:24,cores:2,freq:'2.4 GHz',model:'Preview CPU',load:[.2,.1,.15]},memory:{percent:43,total_gb:2,used_gb:.86,available_gb:1.14,buff_cache_gb:.2,swap_used_gb:0,swap_total_gb:2},disk:{main:{percent:31,total_gb:40,used_gb:12.4,free_gb:27.6,mount:'/'},mounts:[]},network:{rx_kbs:4.5,tx_kbs:1.8,rx_total_gb:2,tx_total_gb:1},system:{hostname:'harness',os:'Linux',uptime:'12 天',arch:'x86_64',processes:90,kernel:'6.8',ips:['192.0.2.1']},temps:[],collected_at:new Date().toISOString()};
+  let auditFailure = false, seen = [];
+  await context.addInitScript(({profile}) => {localStorage.setItem('harness_access','preview-only-access');localStorage.setItem('harness_refresh','preview-only-refresh');localStorage.setItem('harness_user',JSON.stringify(profile));localStorage.setItem('harness-theme',JSON.stringify({theme:'light'}));}, {profile});
+  await context.route('**/api/v1/**', async route => {
+   const req=route.request(), u=new URL(req.url()), p=u.pathname, m=req.method(); seen.push({p,m,query:u.search});
+   let body={},status=200;
+   if(p.endsWith('/system/site')) body=site;
+   else if(p.endsWith('/system/visit') || p.endsWith('/auth/logout')) {status=204;body=null;}
+   else if(p.endsWith('/user/profile')) {if(m==='PUT') profile={...profile,...req.postDataJSON()};body=profile;}
+   else if(p.endsWith('/user/avatar')) {profile={...profile,avatar:'/uploads/preview.png'};body=profile;}
+   else if(p.endsWith('/user/login-logs')) body={items:loginLogs,total:2};
+   else if(p.endsWith('/user/security/preferences')) body={single_session:false};
+   else if(p.endsWith('/user/security/sessions')) body={items:sessions.map(s=>({...s,active:!s.revoked,current:false,online:true,created_at:s.created_time,last_seen_at:s.created_time,location:{label:'测试保留地址'}}))};
+   else if(p.endsWith('/user/security/events')) body={items:[]};
+   else if(p.includes('/user/security/sessions/')&&p.endsWith('/revoke')) {sessions=sessions.filter(s=>!p.includes(s.id));body={revoked:1,current_ended:false};}
+
+   else if(p.endsWith('/user/sessions')) {if(m==='DELETE') {sessions=[];status=204;body=null;} else body=sessions;}
+   else if(p.includes('/user/sessions/')) {sessions=sessions.filter(s=>!p.endsWith('/'+s.id));status=204;body=null;}
+   else if(p.endsWith('/admin/stats')) body={total_users:8,today_new_users:1,active_users:7,admin_users:2};
+   else if(p.endsWith('/admin/system/status')) body=sys;
+   else if(p.endsWith('/admin/users')) {
+    if(m==='POST') {const input=req.postDataJSON();body={...input,uid:'created-id',email:null,is_active:true,created_time:new Date().toISOString()};delete body.password;users.push(body);status=201;}
+    else {const filtered=u.searchParams.get('keyword') ? users.filter(v=>v.username.includes(u.searchParams.get('keyword'))):users;body={items:filtered,total:filtered.length,page:1,page_size:10};}
+   } else if(p.includes('/admin/users/') && p.endsWith('/status')) {const item=users.find(v=>p.includes(v.uid));Object.assign(item,req.postDataJSON());body=item;}
+   else if(p.includes('/admin/users/') && p.endsWith('/role')) {const item=users.find(v=>p.includes(v.uid));Object.assign(item,req.postDataJSON());body=item;}
+   else if(p.endsWith('/admin/settings')) {if(m==='PUT') site=req.postDataJSON();body=site;}
+   else if(p.endsWith('/admin/audit-logs')) {if(auditFailure) {status=500;body={detail:'测试：记录暂时无法加载'};} else body={items:[{id:'audit-one',actor_name:'owner',action:'user.create',detail:'创建账号 member',ip:'192.0.2.1',success:true,created_time:'2026-10-19T02:00:00Z'}],total:1};}
+   else if(p.endsWith('/admin/login-logs')) body={items:loginLogs,total:2};
+   else if(p.endsWith('/admin/visits')) body={items:[],total:0,stats:{total_visits:32,today_visits:5,unique_ips:3,today_unique_ips:2,page_views:20}};
+   else if(p.endsWith('/admin/roles')) body=['user','admin','super_admin'].map((name,i)=>({id:String(i),name,description:null,created_time:'2026-09-01T00:00:00Z'}));
+   await route.fulfill({status,contentType:'application/json',body:body===null?'':JSON.stringify(body)});
+  });
+  await context.route('**/api/v1/system/availability',route=>route.fulfill({json:{blocked:false,server_time:new Date().toISOString()}}));
+  const page=await context.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/dashboard');
+  await page.getByRole('heading',{name:/Lin/,level:1}).waitFor();
+  await page.getByText('电脑 Windows · Chrome',{exact:true}).waitFor();
+  assert.equal(await page.locator('.workspace-sidebar').count(),1);
+  assert.equal(await page.locator('.space-stats .metric').count(),3);
+  await page.screenshot({path:path.join(output,'space-desktop.png'),fullPage:true});
+  await page.getByRole('link',{name:'编辑个人资料',exact:false}).click();
+  await page.getByLabel('显示名称',{exact:true}).fill('新的显示名');
+  await page.getByLabel('选择头像图片',{exact:true}).setInputFiles({name:'avatar.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZlS0AAAAASUVORK5CYII=','base64')});
+  await page.waitForFunction(()=>document.querySelector('.avatar-editor img')?.getAttribute('src')==='/uploads/preview.png');
+  assert.equal(await page.getByLabel('显示名称',{exact:true}).inputValue(),'新的显示名');
+  await page.getByRole('button',{name:'移除',exact:true}).click();
+  await page.waitForFunction(()=>!document.querySelector('.avatar-editor img'));
+  await page.getByRole('button',{name:'保存资料',exact:true}).click();
+  await page.getByText('个人资料已保存',{exact:true}).waitFor();
+  await page.locator('.sidebar-account').getByText('新的显示名',{exact:true}).waitFor();
+  await page.getByRole('tab',{name:'设备与记录',exact:true}).click();
+  await page.getByText('电脑 Windows · Chrome',{exact:true}).first().waitFor();
+  assert.equal(await page.getByText('已注销设备',{exact:true}).count(),0);
+  await page.getByRole('button',{name:'退出会话',exact:true}).click();
+  await page.getByRole('dialog',{name:'退出这个登录会话？'}).waitFor();
+  await page.getByRole('button',{name:'取消',exact:true}).click();
+  assert.equal(seen.filter(v=>v.m==='DELETE').length,0);
+  await page.getByRole('button',{name:'退出会话',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'确认退出',exact:true}).click();
+  await page.getByText('暂时没有可显示的有效会话。',{exact:true}).waitFor();
+  await page.getByRole('tab',{name:'密码安全',exact:true}).click();
+  await page.getByLabel('当前密码',{exact:true}).fill('OldPreview123!');
+  await page.getByLabel('新密码',{exact:true}).fill('NewPreview123!');
+  await page.getByLabel('确认新密码',{exact:true}).fill('Mismatch123!');
+  await page.getByRole('button',{name:'更新密码',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'两次输入的新密码不一致'}).waitFor();
+  assert(!seen.some(v=>v.p.endsWith('/user/password')));
+  await page.getByLabel('确认新密码',{exact:true}).fill('NewPreview123!');
+  await page.getByRole('button',{name:'更新密码',exact:true}).click();
+  await page.getByRole('dialog',{name:'更新登录密码？'}).getByRole('button',{name:'取消',exact:true}).click();
+  assert(!seen.some(v=>v.p.endsWith('/user/password')));
+  await page.getByRole('tab',{name:'外观偏好',exact:true}).click();
+  await page.getByRole('button',{name:'深色',exact:true}).click();
+  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+  await page.waitForFunction(()=>!document.documentElement.classList.contains('theme-transition'));
+  await page.screenshot({path:path.join(output,'settings-dark.png'),fullPage:true});
+  await page.getByRole('button',{name:'浅色',exact:true}).click();
+  await page.goto(base+'/admin/dashboard');
+  await page.getByText('服务器状态',{exact:false}).first().waitFor();
+  await page.getByText('harness · 已运行 12 天',{exact:false}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'30s',exact:true}).getAttribute('aria-pressed'),'true');
+  await page.screenshot({path:path.join(output,'admin-overview.png'),fullPage:true});
+  await page.getByRole('navigation',{name:'工作区导航'}).getByRole('link',{name:'用户管理',exact:true}).click();
+  await page.getByText('member',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'管理账号 member',exact:true}).click();
+  await page.getByLabel('修改访问权限',{exact:true}).selectOption('admin');
+  await page.getByRole('dialog',{name:'修改账号权限？'}).getByRole('button',{name:'取消',exact:true}).click();
+  assert(!seen.some(v=>v.p.endsWith('/role')&&v.m==='PATCH'));
+  assert.equal(await page.getByLabel('修改访问权限',{exact:true}).inputValue(),'user');
+  await page.getByRole('button',{name:'停用账号',exact:true}).click();
+  await page.getByRole('dialog',{name:'停用这个账号？'}).getByRole('button',{name:'取消',exact:true}).click();
+  assert(!seen.some(v=>v.p.endsWith('/status')&&v.m==='PATCH'));
+  await page.getByRole('button',{name:'停用账号',exact:true}).click();
+  await page.getByRole('dialog',{name:'停用这个账号？'}).getByRole('button',{name:'停用账号',exact:true}).click();
+  await page.getByRole('button',{name:'启用账号',exact:true}).waitFor();
+  await page.screenshot({path:path.join(output,'account-drawer.png'),fullPage:true});
+  await page.getByRole('button',{name:'重置密码',exact:true}).click();
+  await page.getByLabel('新密码',{exact:true}).fill('ResetPreview123!');
+  await page.getByRole('button',{name:'重置密码',exact:true}).click();
+  await page.getByRole('heading',{name:'操作成功',exact:true}).waitFor();
+  assert.equal(await page.getByLabel('新密码',{exact:true}).inputValue(),'ResetPreview123!');
+  await page.getByRole('button',{name:'关闭',exact:true}).click();
+  assert.equal(await page.locator('.account-drawer').evaluate(el=>el.open),false);
+  await page.getByRole('textbox',{name:'搜索账号'}).fill('nobody');
+  await page.getByRole('button',{name:'搜索',exact:true}).click();
+  await page.getByText('没有匹配的账号，请修改关键词或清空搜索。',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'清空搜索',exact:true}).click();
+  await page.getByRole('button',{name:'管理账号 member',exact:true}).waitFor();
+  await page.getByRole('button',{name:'新建用户',exact:true}).click();
+  await page.screenshot({path:path.join(output,'account-create.png'),fullPage:true});
+  await page.getByLabel('用户名',{exact:true}).fill('preview_user');
+  await page.getByRole('button',{name:'随机生成密码',exact:true}).click();
+  await page.getByRole('button',{name:'创建账号',exact:true}).click();
+  await page.getByRole('heading',{name:'操作成功',exact:true}).waitFor();
+  const password=await page.getByLabel('初始密码',{exact:true}).inputValue();
+  assert(password.length>=16);
+  assert(!await page.evaluate(password=>Object.values(localStorage).some(v=>v.includes(password)),password));
+  await page.getByRole('button',{name:'关闭',exact:true}).click();
+  await page.getByRole('button',{name:'新建用户',exact:true}).click();
+  assert.equal(await page.getByLabel('初始密码',{exact:true}).inputValue(),'');
+  await page.getByRole('button',{name:'关闭',exact:true}).click();
+  await page.waitForFunction(()=>!document.querySelector('.toast'));
+  await page.screenshot({path:path.join(output,'admin-users.png'),fullPage:true});
+  await page.getByRole('button',{name:'管理账号 owner',exact:true}).click();
+  await page.getByRole('link',{name:'前往账号设置',exact:false}).waitFor();
+  assert.equal(await page.getByLabel('修改访问权限',{exact:true}).count(),0);
+  await page.getByRole('button',{name:'关闭账号详情',exact:true}).click();
+  await page.getByRole('radio',{name:'深色',exact:true}).click();
+  await page.waitForFunction(()=>!document.documentElement.classList.contains('theme-transition'));
+  await page.screenshot({path:path.join(output,'accounts-dark.png'),fullPage:true});
+  await page.getByRole('button',{name:'管理账号 member',exact:true}).click();
+  await page.screenshot({path:path.join(output,'account-drawer-dark.png'),fullPage:true});
+  await page.getByRole('button',{name:'关闭账号详情',exact:true}).click();
+  await page.getByRole('radio',{name:'浅色',exact:true}).click();
+  await page.getByRole('navigation',{name:'工作区导航'}).getByRole('link',{name:'角色权限',exact:true}).click();
+  await page.getByRole('heading',{name:'普通用户',exact:true}).waitFor();
+  assert.equal(await page.locator('.permission-card').count(),3);
+  await page.screenshot({path:path.join(output,'account-roles.png'),fullPage:true});
+  await page.getByRole('navigation',{name:'工作区导航'}).getByRole('link',{name:'站点资料',exact:true}).click();
+  await page.getByLabel('网站名称',{exact:true}).fill('Harness 新的站名');
+  await page.getByRole('heading',{name:'Harness 新的站名',exact:true}).waitFor();
+  await page.getByRole('button',{name:'保存设置',exact:true}).click();
+  await page.getByText('站点信息已更新',{exact:true}).waitFor();
+  assert.equal(site.site_name,'Harness 新的站名');
+  await page.getByLabel('网站名称',{exact:true}).fill('没有保存的站名');
+  await page.getByRole('link',{name:'审计日志',exact:true}).click();
+  await page.getByRole('dialog',{name:'放弃未保存的站点设置？'}).getByRole('button',{name:'取消',exact:true}).click();
+  assert.equal(new URL(page.url()).pathname,'/admin/settings');
+  await page.getByRole('button',{name:'撤销修改',exact:true}).click();
+  assert.equal(await page.getByLabel('网站名称',{exact:true}).inputValue(),'Harness 新的站名');
+  auditFailure=true;await page.getByRole('link',{name:'审计日志',exact:true}).click();
+  await page.getByText('测试：记录暂时无法加载',{exact:true}).waitFor();
+  auditFailure=false;await page.getByRole('button',{name:'重试',exact:true}).click();
+  await page.getByText('创建账号 member',{exact:true}).waitFor();
+  assert.equal(await page.locator('tbody tr').count(),1);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'/admin/users');
+  await page.getByRole('button',{name:'管理账号 member',exact:true}).waitFor();
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:path.join(output,'accounts-mobile.png'),fullPage:true});
+  await page.getByRole('button',{name:'管理账号 member',exact:true}).click();
+  await page.getByRole('button',{name:'启用账号',exact:true}).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.account-drawer').evaluate(el=>el.open),false);
+  await page.goto(base+'/admin/roles');
+  await page.getByRole('heading',{name:'普通用户',exact:true}).waitFor();
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.getByRole('button',{name:'打开导航菜单',exact:true}).click();
+  await page.getByRole('link',{name:'个人空间',exact:true}).first().click();
+  await page.getByRole('heading',{name:/新的显示名/,level:1}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'打开导航菜单',exact:true}).getAttribute('aria-expanded'),'false');
+  await page.screenshot({path:path.join(output,'space-mobile.png'),fullPage:true});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.getByRole('button',{name:'打开导航菜单',exact:true}).click();
+  await page.getByRole('link',{name:'账号设置',exact:true}).click();
+  await page.getByLabel('显示名称',{exact:true}).fill('未保存的名字');
+  await page.getByRole('button',{name:'打开导航菜单',exact:true}).click();
+  await page.getByRole('link',{name:'返回网站首页',exact:false}).click();
+  await page.getByRole('dialog',{name:'放弃未保存的修改？'}).getByRole('button',{name:'取消',exact:true}).click();
+  assert.equal(new URL(page.url()).pathname,'/settings');
+  await page.getByRole('link',{name:'返回网站首页',exact:false}).click();
+  await page.getByRole('dialog',{name:'放弃未保存的修改？'}).getByRole('button',{name:'放弃并离开',exact:true}).click();
+  await page.getByRole('heading',{name:/把想法写下来/}).waitFor();
+  assert.equal(new URL(page.url()).pathname,'/');
+  assert.deepEqual(errors,[]);
+  console.log('Workspace UI regression passed: profile, devices, passwords, theme, account drawer, search, role confirmation, reset/create credentials, roles, mobile layout, retry, navigation and public homepage.');
+ } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

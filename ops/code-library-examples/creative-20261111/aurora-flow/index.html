@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>极光流场 · Harness</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="common.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body style="--accent: #a5e8cd">
+    <header>
+      <div>
+        <div class="brand">HARNESS / CREATIVE CODING</div>
+        <h1>极光流场</h1>
+        <p>把一阵风，画成看得见的线。拖动指尖，改变粒子的方向。</p>
+      </div>
+      <div class="edition">
+        AURORA / FLOW FIELD<br />LOCAL · NO DEPENDENCIES<br />COLLECTION /
+        2026.11
+      </div>
+    </header>
+    <main>
+      <section class="stage">
+        <div class="stage-top">
+          <span>FIELD / LIVING STREAMLINES</span><span>INTERACTIVE CANVAS</span>
+        </div>
+        <canvas id="canvas" aria-label="极光流场交互画布"></canvas>
+        <div class="stage-bottom">
+          <span>Drag to bend the field · Export your moment</span
+          ><span>MADE WITH CODE</span>
+        </div>
+      </section>
+      <aside class="controls">
+        <h2>01 / 风的形状</h2>
+        <label class="control"
+          ><span>卷曲程度<output for="curl"></output></span
+          ><input
+            id="curl"
+            type="range"
+            min="1"
+            max="8"
+            step="0.1"
+            value="3.6" /></label
+        ><label class="control"
+          ><span>流动速度<output for="speed"></output></span
+          ><input
+            id="speed"
+            type="range"
+            min="0.2"
+            max="2.5"
+            step="0.1"
+            value="1" /></label
+        ><label class="control"
+          ><span>粒子数量<output for="count"></output></span
+          ><input
+            id="count"
+            type="range"
+            min="200"
+            max="1600"
+            step="100"
+            value="900" /></label
+        ><label class="control"
+          ><span>配色</span
+          ><select id="palette">
+            <option value="aurora">极光 · 青绿与金</option>
+            <option value="ember">余烬 · 珊瑚与橙</option>
+            <option value="ocean">深海 · 蓝与紫</option>
+          </select></label
+        ><label class="control"
+          ><span>随机种子</span
+          ><input type="number" id="seed" value="42" min="1" max="999999"
+        /></label>
+        <div class="actions">
+          <button id="toggle">暂停</button><button id="reset">重新播种</button>
+        </div>
+        <div class="actions">
+          <button id="export" class="primary">保存 PNG</button>
+        </div>
+        <p class="note">
+          拖动：扰动流场。松开：恢复自然流动。种子决定初始粒子；窗口尺寸与运行时间也会影响画面。减少动态效果设置下默认暂停。
+        </p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </aside>
+    </main>
+    <footer>
+      <span>所有计算在浏览器本地完成 · 双击 index.html 即可运行</span
+      ><a href="https://platformharness.ltd/code" target="_blank" rel="noopener"
+        >Harness 代码库 ↗</a
+      >
+    </footer>
+  </body>
+</html>

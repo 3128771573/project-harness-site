@@ -1,0 +1,60 @@
+<template>
+  <div class="maintenance-admin">
+    <header class="maintenance-heading"><div><h1>维护设置</h1><p>设置全站维护时间、跳转页面和指定账号的访问限制。</p></div><router-link to="/status" target="_blank" rel="noopener">查看运行状态 ↗</router-link></header>
+    <div class="maintenance-summary"><article><span>全站维护</span><strong>{{ siteActive ? '维护中' : '无生效规则' }}</strong><small>手动与更新维护分别管理</small></article><article><span>指定账号</span><strong>{{ activeAccounts }} <small>个受限</small></strong><small>仅作用于登录后的账号</small></article><article><span>恢复通道</span><strong>始终保留</strong><small>超级管理员可登录后台解除</small></article></div>
+    <p v-if="loadError" role="alert" class="maintenance-error">{{ loadError }} <button @click="reload">重新加载</button></p>
+    <div class="maintenance-workbench">
+      <aside class="maintenance-library"><header><h2>访问规则</h2><button :disabled="saving" @click="newAccount">＋ 账号限制</button></header><p v-if="loading">正在读取设置…</p><button class="maintenance-rule" :aria-pressed="key==='site'" @click="choose('site')"><span><b>全站维护</b><small>{{ stateNames[ruleState(rules.find(r=>r.key==='site'))] }}</small></span><span>→</span></button><button v-for="r in rules.filter(r=>r.key!=='site')" :key="r.key" class="maintenance-rule" :aria-pressed="key===r.key" @click="choose(r.key)"><span><b>{{ r.automatic ? '自动更新维护' : r.username || '已移除的账号' }}</b><small>{{ stateNames[ruleState(r)] }}</small></span><span>→</span></button><footer><button :disabled="saving||loading" @click="reload">刷新规则 ↻</button><p>维护与账号限制不改变备案封闭状态，也不自动开放公网。</p></footer></aside>
+      <section class="maintenance-editor">
+        <header><div><h2>{{ key==='deployment' ? '自动更新维护' : scope==='account' ? targetName ? `限制账号 · ${targetName}` : '选择限制账号' : '全站维护设置' }}</h2></div><span class="maintenance-revision">{{ form.version ? `版本 ${form.version}` : '未保存' }}</span></header>
+        <template v-if="key==='deployment'"><p class="maintenance-help">发布脚本开启此规则，验证完成或回滚成功后只关闭它自己开启的更新维护。意外中断时保留维护，避免把未验证的网站重新开放。</p><blockquote>{{ form.reason }}</blockquote><button class="maintenance-primary" :disabled="saving||!form.enabled" @click="closeDeployment">解除遗留更新维护</button></template>
+        <form v-else @submit.prevent="save">
+          <fieldset :disabled="saving||loading||changing||!!loadError">
+            <div v-if="scope==='account' && !key" class="maintenance-target"><label>查找要限制的账号<input v-model="query" maxlength="64" placeholder="用户名或邮箱" @keydown.enter.prevent="searchUsers" /></label><button type="button" :disabled="searching||!query.trim()" @click="searchUsers">{{ searching?'查找中…':'查找账号' }}</button><p v-if="searchDone&&!users.length">没有匹配的可限制账号。</p><button v-for="user in users" :key="user.uid" type="button" class="maintenance-target-result" @click="selectTarget(user)">{{ user.username }} <span>选择 →</span></button></div>
+            <label class="maintenance-toggle"><span><b>{{ scope==='account' ? '启用账号限制' : '启用全站维护' }}</b><small>{{ scope==='account' ? '指定账号在主站看到访问说明，其他访客不受影响。' : '影响访客和普通管理账号；超级管理员保留恢复权限。' }}</small></span><input v-model="form.enabled" type="checkbox" role="switch" :aria-label="scope==='account' ? '启用账号限制' : '启用全站维护'" /></label>
+            <label>页面标题<input v-model="form.title" required maxlength="80" /></label><label>维护或限制原因<textarea v-model="form.reason" required maxlength="1000" rows="4" placeholder="说明原因、预计恢复时间或联系渠道。" /></label>
+            <div class="maintenance-fields"><label>开始时间（北京时间）<input v-model="form.starts_at" type="datetime-local" /></label><label>预计结束（北京时间）<input v-model="form.ends_at" type="datetime-local" /></label></div>
+            <p class="maintenance-help">开始留空表示立即；结束留空表示持续至手动关闭。到期按服务器时间自动解除，无需等待定时任务。</p><div class="maintenance-durations"><span>快速设置时长</span><button v-for="n in [15,30,120]" :key="n" type="button" @click="duration(n)">{{ n }} 分钟</button><button type="button" @click="form.starts_at='';form.ends_at=''">不限时</button></div>
+            <label>访客后续行为<select v-model="form.action"><option value="page">停留在维护说明页</option><option value="redirect">说明后跳转到指定页面</option></select></label><label v-if="form.action==='redirect'">跳转地址<input v-model="form.redirect_url" required maxlength="1000" placeholder="/status、/docs、/privacy 或 https://…" /><small>先展示原因，8 秒后前往；访客可以取消。为防循环，不自动跳往当前站点的其他页面。</small></label>
+            <div class="maintenance-preview"><span class="maintenance-kicker">页面预览</span><h3>{{ form.title || '维护说明标题' }}</h3><p>{{ form.reason || '维护原因将在这里展示。' }}</p><small>{{ form.enabled ? form.starts_at ? '将在指定时间生效' : '保存后立即生效' : '当前未启用' }} · {{ form.ends_at ? '到期自动解除' : '手动恢复' }}</small></div>
+            <p v-if="scope==='account'" class="maintenance-help">这是账号访问限制，不是自然人或 IP 封禁。退出后仍可匿名浏览公开内容；账号安全、退出和联系渠道保留。超管不可被此功能限制。</p>
+          </fieldset>
+          <p v-if="saveError" role="alert" class="maintenance-error">{{ saveError }}</p><footer class="maintenance-save"><span role="status">{{ saving?'正在保存…':dirty?'有未保存的设置':'设置与服务器一致' }}</span><button type="button" :disabled="saving||!dirty" @click="choose(key || null,true)">撤销输入</button><button class="maintenance-primary" :disabled="saving||loading||!dirty||(scope==='account'&&!key)">{{ scope==='account'?'保存账号限制':'保存维护设置' }}</button></footer>
+        </form>
+      </section>
+    </div>
+  </div>
+</template>
+<script setup>
+import { computed,onMounted,onBeforeUnmount,reactive,ref } from 'vue'
+import { onBeforeRouteLeave,useRoute } from 'vue-router'
+import api from '../../api/client'
+import { confirmAction } from '../../stores/confirm'
+import { errorText,toast } from '../../stores/toast'
+const route=useRoute(),rules=ref([]),loading=ref(true),loadError=ref(''),saveError=ref(''),saving=ref(false),changing=ref(false),scope=ref('site'),key=ref('site'),targetName=ref(''),query=ref(''),users=ref([]),searching=ref(false),searchDone=ref(false),baseline=ref(''),now=ref(Date.now())
+const blank=()=>({version:0,enabled:false,title:scope.value==='account'?'账号访问受限':'网站维护中',reason:'网站维护期间暂时无法访问，请稍后重试。',action:'page',redirect_url:'',starts_at:'',ends_at:''}),form=reactive(blank())
+let controller,searchController,timer,offset=0,disposed=false,loadTurn=0,searchTurn=0
+const stateNames={disabled:'未启用',scheduled:'待生效',expired:'已到期',active:'生效中'}
+function ruleState(r){return !r?.enabled?'disabled':r.starts_at&&Date.parse(r.starts_at)>now.value?'scheduled':r.ends_at&&Date.parse(r.ends_at)<=now.value?'expired':'active'}
+const siteActive=computed(()=>rules.value.some(r=>!r.target_uid&&ruleState(r)==='active')),activeAccounts=computed(()=>rules.value.filter(r=>r.target_uid&&ruleState(r)==='active').length)
+const dirty=computed(()=>JSON.stringify(form)!==baseline.value)
+function localTime(v){return v?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(v)).replace(' ','T'):''}
+function apply(r){Object.assign(form,blank(),r?{version:r.version,enabled:r.enabled,title:r.title,reason:r.reason,action:r.action,redirect_url:r.redirect_url||'',starts_at:localTime(r.starts_at),ends_at:localTime(r.ends_at)}:{});baseline.value=JSON.stringify(form);saveError.value=''}
+async function discard(){return !dirty.value||await confirmAction({title:'放弃未保存的设置？',message:'当前输入还没有应用到网站。',label:'放弃输入'})}
+function resetSearch(){searchTurn++;searchController?.abort();searching.value=false;users.value=[];searchDone.value=false}
+async function choose(value,force=false){if(saving.value||loading.value||changing.value)return;changing.value=true;try{if(!force&&!await discard())return;resetSearch();key.value=value;scope.value=value==='site'||value==='deployment'?'site':'account';const row=rules.value.find(r=>r.key===value);targetName.value=row?.username||'';apply(row)}finally{changing.value=false}}
+async function newAccount(){if(saving.value||loading.value||changing.value)return;changing.value=true;try{if(!await discard())return;resetSearch();scope.value='account';key.value=null;targetName.value='';query.value='';apply(null)}finally{changing.value=false}}
+async function selectTarget(user){if(saving.value||loading.value||changing.value)return;changing.value=true;try{if(!await discard())return;resetSearch();key.value='user:'+user.uid;targetName.value=user.username;apply(rules.value.find(r=>r.key===key.value))}finally{changing.value=false}}
+async function load(){const turn=++loadTurn;controller?.abort();controller=new AbortController();loading.value=true;loadError.value='';try{const {data}=await api.get('/admin/maintenance',{signal:controller.signal});if(disposed||turn!==loadTurn)return false;rules.value=data.items;offset=Date.parse(data.server_time)-Date.now();now.value=Date.now()+offset;return true}catch(e){if(e.code!=='ERR_CANCELED'&&!disposed&&turn===loadTurn)loadError.value=errorText(e,'维护设置读取失败');return false}finally{if(!disposed&&turn===loadTurn)loading.value=false}}
+async function reload(){if(saving.value||loading.value||changing.value)return;changing.value=true;try{if(!await discard())return;if(await load())apply(rules.value.find(r=>r.key===key.value))}finally{changing.value=false}}
+async function searchUsers(){const keyword=query.value.trim();if(!keyword||key.value||saving.value||changing.value)return;const turn=++searchTurn;searchController?.abort();searchController=new AbortController();searching.value=true;searchDone.value=false;saveError.value='';try{const {data}=await api.get('/admin/users',{params:{keyword,page_size:20},signal:searchController.signal});if(disposed||turn!==searchTurn||key.value||scope.value!=='account')return;users.value=data.items.filter(u=>u.role!=='super_admin');searchDone.value=true}catch(e){if(e.code!=='ERR_CANCELED'&&!disposed&&turn===searchTurn)saveError.value=errorText(e)}finally{if(turn===searchTurn)searching.value=false}}
+function duration(n){const start=form.starts_at?Date.parse(form.starts_at+':00+08:00'):Date.now()+offset;form.ends_at=localTime(new Date(start+n*60000).toISOString())}
+function payload(){return {...form,starts_at:form.starts_at?new Date(form.starts_at+':00+08:00').toISOString():null,ends_at:form.ends_at?new Date(form.ends_at+':00+08:00').toISOString():null,redirect_url:form.redirect_url||null}}
+async function save(){if(!key.value||saving.value||loading.value||changing.value||loadError.value)return;const target=key.value,body=payload(),name=scope.value==='account'?targetName.value:'全站访客';saving.value=true;saveError.value='';try{if(!await confirmAction({title:body.enabled?'应用访问维护？':'解除访问限制？',message:`范围：${name}。${body.enabled?(body.starts_at?'将在指定时间生效。':'保存后立即生效。'):'此规则停止生效；其他维护规则仍按各自设置执行。'}`,label:'确认保存',danger:body.enabled}))return;const {data}=await api.put('/admin/maintenance/'+encodeURIComponent(target),body);if(disposed)return;apply(data);await load();toast('维护设置已保存','success')}catch(e){saveError.value=errorText(e,'保存失败，请重试')}finally{saving.value=false}}
+async function closeDeployment(){if(saving.value||loading.value||changing.value)return;const body={...payload(),enabled:false};saving.value=true;try{if(!await confirmAction({title:'解除更新维护？',message:'请先确认部署或回滚已完成、系统状态正常。手动维护规则将继续生效。',label:'确认解除',danger:true}))return;const {data}=await api.put('/admin/maintenance/deployment',body);if(disposed)return;apply(data);await load();toast('更新维护已解除','success')}catch(e){saveError.value=errorText(e);toast(saveError.value,'error')}finally{saving.value=false}}
+function unload(event){if(dirty.value&&localStorage.getItem('harness_access')){event.preventDefault();event.returnValue=''}}
+onBeforeRouteLeave(()=>!localStorage.getItem('harness_access')||(!saving.value&&!changing.value&&discard()))
+onMounted(async()=>{await load();apply(rules.value.find(r=>r.key==='site'));if(route.query.uid){scope.value='account';key.value='user:'+String(route.query.uid);const row=rules.value.find(r=>r.key===key.value);targetName.value=row?.username||String(route.query.name||'指定账号');apply(row)}timer=setInterval(()=>now.value=Date.now()+offset,1000);window.addEventListener('beforeunload',unload)})
+onBeforeUnmount(()=>{disposed=true;controller?.abort();searchController?.abort();clearInterval(timer);window.removeEventListener('beforeunload',unload)})
+</script>
+<style scoped src="../../assets/maintenance-admin.css"></style>

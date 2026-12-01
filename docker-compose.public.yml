@@ -1,0 +1,9 @@
+# Main site public ingress after the owner's filing/opening confirmation.
+# Retain the loopback health/maintenance endpoint. DB/API/status stay private.
+# docker compose -p harness -f docker-compose.prod.yml -f docker-compose.public.yml up -d --no-deps --no-build frontend
+services:
+  frontend:
+    ports: !override
+      - "127.0.0.1:8080:8081"
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"

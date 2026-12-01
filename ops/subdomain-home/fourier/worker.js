@@ -1,0 +1,2 @@
+import {resample,dft,contour} from './engine.js';
+onmessage=({data})=>{try{let ps=data.points;if(data.image)ps=contour(data.image,data.w,data.h);const points=resample(ps,data.samples);postMessage({id:data.id,coeffs:dft(points),points});}catch(e){postMessage({id:data.id,error:e.message});}};

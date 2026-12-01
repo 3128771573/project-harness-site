@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>口袋像素工坊 · Harness</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="common.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body style="--accent: #ffca8b">
+    <header>
+      <div>
+        <div class="brand">HARNESS / CREATIVE CODING</div>
+        <h1>口袋像素工坊</h1>
+        <p>用一小格颜色，做一个有性格的小图标。</p>
+      </div>
+      <div class="edition">
+        POCKET / PIXEL<br />LOCAL · NO DEPENDENCIES<br />COLLECTION / 2026.11
+      </div>
+    </header>
+    <main>
+      <section class="stage">
+        <div class="stage-top">
+          <span>PIXEL / 32 × 32</span><span>INTERACTIVE CANVAS</span>
+        </div>
+        <canvas id="canvas" aria-label="口袋像素工坊交互画布"></canvas>
+        <div class="stage-bottom">
+          <span>Pen · Fill · Mirror · Undo / Redo</span
+          ><span>MADE WITH CODE</span>
+        </div>
+      </section>
+      <aside class="controls">
+        <h2>03 / 画一个小世界</h2>
+        <div class="toolbar" id="tools">
+          <button data-tool="pen" class="active">画笔</button
+          ><button data-tool="fill">填色</button
+          ><button data-tool="erase">橡皮</button>
+        </div>
+        <label class="control"
+          ><span>调色板</span>
+          <div class="swatches" id="colors"></div></label
+        ><label class="control"
+          ><span>自定义颜色</span
+          ><input
+            id="color"
+            type="color"
+            value="#ffca8b"
+            aria-label="画笔颜色" /></label
+        ><label class="control"
+          ><input id="mirror" type="checkbox" /> 左右对称绘画</label
+        >
+        <div class="actions">
+          <button id="undo">撤销</button><button id="redo">重做</button>
+        </div>
+        <div class="actions">
+          <button id="clear">清空画布</button
+          ><button id="sample">载入小机器人</button>
+        </div>
+        <div class="actions">
+          <button id="export" class="primary">导出透明 PNG</button>
+        </div>
+        <div class="actions">
+          <button id="json">保存工程</button
+          ><button id="import">打开工程</button>
+        </div>
+        <input class="hidden" id="file" type="file" accept=".json" />
+        <p class="note">
+          32 × 32像素。导出为512 ×
+          512透明PNG，不含网格。按住拖动画笔，点击可连续填色。工程文件保留原始格子；清空和导入都能撤销。
+        </p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </aside>
+    </main>
+    <footer>
+      <span>所有计算在浏览器本地完成 · 双击 index.html 即可运行</span
+      ><a href="https://platformharness.ltd/code" target="_blank" rel="noopener"
+        >Harness 代码库 ↗</a
+      >
+    </footer>
+  </body>
+</html>

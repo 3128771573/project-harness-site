@@ -1,0 +1,43 @@
+{
+  "slug": "harmonic-studio",
+  "category": "数学可视化/曲线",
+  "content": {
+    "title": "谐波绘图室：频率与相位的艺术",
+    "summary": "用两组正弦振动绘制可交互的衰减曲线。调频率、相位和衰减，体验织物、花瓣与轨道结，并导出SVG继续创作。",
+    "language": "JavaScript",
+    "languages": [
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ],
+    "platforms": [
+      "Web",
+      "Windows",
+      "macOS",
+      "Linux"
+    ],
+    "target": "现代浏览器 / 离线运行",
+    "tags": [
+      "数学",
+      "李萨如曲线",
+      "SVG",
+      "生成艺术"
+    ],
+    "readme": "# 谐波绘图室：频率与相位的艺术\n\n用两组正弦振动绘制可交互的衰减曲线。调频率、相位和衰减，体验织物、花瓣与轨道结，并导出SVG继续创作。\n\n## 30秒启动\n\n1. 点击代码页的“下载项目”，解压ZIP。\n2. 在解压后的文件夹里双击index.html，用浏览器打开。\n3. 源码文件需放在一起；不需要Node.js、npm、服务器或账号。\n\n## 怎么玩\n\n- 先试“紫色织物”“四叶花”“轨道结”三个预设。\n- 改变横向、纵向频率，观察曲线的回环数；相位差改变起始位置和开口。\n- 把衰减调到0，观察不向中心收束的曲线；增加衰减会让振动越来越小。\n- “重新描绘”重播绘画过程。PNG保存当前进度，SVG导出完整曲线。\n\n## 数学模型\n\n```text\nx(t) = sin(fx × t + phase) × exp(-decay × t)\ny(t) = sin(fy × t) × exp(-decay × t)\n```\n\n这是一组带衰减的李萨如曲线参数方程。采样时间从0到100，共9000条线段，按时间顺序连成路径。频率比为有理数且没有衰减时曲线会闭合；小幅改变频率会带来缓慢进动。\n\n## 文件与修改入口\n\napp.js的compute生成归一化坐标，segment把坐标映射到画布，SVG导出复用相同坐标。style.css定义界面，common.js处理下载与像素比。\n\n可以增加预设、改变采样时长或增加第三个振动项。当前采样与频率范围相配；大幅提高频率时需要增加采样密度。\n\n## 注意\n\n标签页隐藏时暂停绘制；减少动态效果模式直接显示完整曲线。SVG保留背景和单色完整路径，PNG保留当前渐变色；两种导出用途不同。没有第三方依赖或网络请求。\n\n## 使用许可\n\n本项目为本次代码库制作的原创示例，以MIT许可发布，允许复制、学习与修改。完整条款见LICENSE。预览图来自实际程序运行。\n",
+    "guide": {
+      "prerequisites": "现代浏览器即可，支持Canvas与Pointer Events。下载并解压完整项目，让index.html、style.css、common.js、app.js保持在同一文件夹。无需安装依赖。",
+      "windows": "start index.html",
+      "macos": "open index.html",
+      "linux": "xdg-open index.html",
+      "expected": "看到项目中的交互画布和控制面板。可以直接调整参数、操作画布，并下载自己的作品；请参阅README中的操作方法。",
+      "troubleshooting": "直接在文件管理器双击index.html即可。若页面没有样式或按钮无响应，确认已经解压，四个文件保持相邻，且浏览器允许本地JavaScript。手机文件管理器可能限制本地脚本，建议先在电脑运行。浏览器下载权限关闭时请允许下载。"
+    },
+    "main_file": "app.js",
+    "license": "MIT · Harness原创示例",
+    "series": "代码游乐场",
+    "series_order": 2,
+    "release_note": "首发v1：完整源码、离线运行指南与实际效果预览。",
+    "pinned": false,
+    "sort_order": 12
+  }
+}
